@@ -122,8 +122,11 @@
   .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .form-group { display: flex; flex-direction: column; gap: 4px; }
   label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
-  .cal-type-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; }
-  .cal-type-row label { display: inline-flex; align-items: center; gap: 3px; color: var(--text); font-weight: 600; cursor: pointer; }
+
+  /* 양력/음력/윤달 고정 배치 (레이아웃 흔들림 방지) */
+  .cal-type-row { display: inline-flex; align-items: center; gap: 6px; flex-wrap: nowrap; font-size: 11.5px; white-space: nowrap; }
+  .cal-type-row label { display: inline-flex; align-items: center; gap: 2px; color: var(--text); font-weight: 600; cursor: pointer; }
+  .cal-type-row label.disabled { opacity: 0.42; cursor: not-allowed; }
 
   input[type="text"], input[type="password"], select, .picker-trigger-btn {
     width: 100%; padding: 8px 10px; border-radius: 8px;
@@ -167,6 +170,10 @@
   .btn-save { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
   .btn-ai { background: var(--accent); color: var(--accent-fg); border: none; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
   .btn-ai:disabled { opacity: 0.6; cursor: wait; }
+
+  /* 입력 완료 전에는 하단 결과 숨김 */
+  #resultSection { display: none; }
+  #resultSection.visible { display: block; }
 
   #captureArea { background: var(--bg); border-radius: 14px; padding: 2px; }
 
@@ -311,7 +318,7 @@
 
   @media (min-width: 768px) {
     .app-container { max-width: 1180px; padding: 18px 22px; }
-    .form-grid { grid-template-columns: 1fr 1fr 1.2fr 1fr; }
+    .form-grid { grid-template-columns: 1fr 1fr 1.25fr 1fr; }
     .scroll-row {
       display: grid; grid-template-columns: repeat(10, minmax(0, 1fr));
       direction: rtl; overflow-x: visible; gap: 6px;
@@ -330,6 +337,7 @@
   .report-box { font-size: 14px; line-height: 1.7; }
   .report-section { margin-bottom: 12px; padding: 10px 12px; background: var(--surface-2); border-radius: 10px; border-left: 3px solid var(--accent); white-space: pre-wrap; }
   .report-section h4 { font-size: 13px; margin-bottom: 5px; color: var(--accent); }
+  .report-notice { font-size: 12.5px; padding: 8px 10px; background: var(--accent-soft); border: 1px dashed var(--accent); border-radius: 8px; margin-bottom: 10px; color: var(--text); }
 
   .qa-input-row { display: flex; gap: 6px; margin-bottom: 10px; }
   .qa-input-row input { flex: 1; }
@@ -400,12 +408,12 @@
         </select>
       </div>
       <div class="form-group">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
-          <label style="margin:0;">생년월일</label>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:nowrap;">
+          <label style="margin:0; white-space:nowrap;">생년월일</label>
           <div class="cal-type-row">
-            <label><input type="radio" name="calType" value="solar" checked onchange="onCalTypeChange()"> 양력</label>
-            <label><input type="radio" name="calType" value="lunar" onchange="onCalTypeChange()"> 음력</label>
-            <label id="leapWrap" style="display:none;"><input type="checkbox" id="chkLeap"> 윤달</label>
+            <label><input type="radio" name="calType" value="solar" checked onchange="onCalTypeChange()">양력</label>
+            <label><input type="radio" name="calType" value="lunar" onchange="onCalTypeChange()">음력</label>
+            <label id="leapWrap" class="disabled"><input type="checkbox" id="chkLeap" disabled>윤달</label>
           </div>
         </div>
         <input type="hidden" id="inDate" value="">
@@ -435,80 +443,84 @@
     </div>
   </div>
 
-  <div id="captureArea">
-    <div class="profile-banner">
-      <div>
-        <div class="profile-name-row">
-          <span class="profile-name" id="outName">홍길동</span>
-          <span class="badge-myeong" id="outMyeong">건명 (乾命)</span>
-          <span class="badge-age" id="outAge">연제 -세</span>
+  <!-- 입력 완료 후 표시되는 전체 결과 영역 -->
+  <div id="resultSection">
+    <div id="captureArea">
+      <div class="profile-banner">
+        <div>
+          <div class="profile-name-row">
+            <span class="profile-name" id="outName">홍길동</span>
+            <span class="badge-myeong" id="outMyeong">건명 (乾命)</span>
+            <span class="badge-age" id="outAge">연제 -세</span>
+          </div>
+          <div class="profile-meta" id="outMeta">생년월일을 입력하고 [만세력 보기]를 눌러주세요</div>
         </div>
-        <div class="profile-meta" id="outMeta">생년월일을 입력하고 [만세력 보기]를 눌러주세요</div>
+        <div class="profile-meta" id="outDaeunInfo" style="font-weight:700; color:var(--accent);">-</div>
       </div>
-      <div class="profile-meta" id="outDaeunInfo" style="font-weight:700; color:var(--accent);">-</div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>사주 원국 (四柱原局)</span>
+          <span style="font-size:11px; color:var(--text-muted);" id="outAdjustNote">대기 중</span>
+        </div>
+        <div class="rel-bar" id="relBar">
+          <div class="rel-col">
+            <div class="rel-col-title">합 (천간·육·삼·암)</div>
+            <div class="rel-empty">-</div>
+          </div>
+          <div class="rel-col">
+            <div class="rel-col-title">형·충·파·해·원진</div>
+            <div class="rel-empty">-</div>
+          </div>
+        </div>
+        <div class="pillar-grid" id="pillarGrid"></div>
+
+        <div class="jijang-wrap" id="jijangWrap">
+          <div class="jijang-title">지장간 (支藏干 · 오행색 / 십성)</div>
+          <table class="jijang-table" id="jijangTable"></table>
+        </div>
+
+        <div class="gm-summary" id="gmSummary">
+          <span><strong>공망 (空亡):</strong> -</span>
+          <span style="font-size:11px;">일주 기준</span>
+        </div>
+        <div class="oheng-bar" id="ohengBar"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>대운 (大運)</span><span style="font-size:11px; color:var(--text-muted);">12신살 → 합 → 형충파원진 → 특수신살 → 길신</span></div>
+        <div class="scroll-row" id="daeunRow"><div class="empty-row-msg">미상</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>세운 (歲運)</span><span style="font-size:11px; color:var(--text-muted);" id="seunNowLabel"></span></div>
+        <div class="scroll-row" id="seunRow"><div class="empty-row-msg">미상</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span id="wolunTitle">월운 (양력)</span><span style="font-size:11px; color:var(--text-muted);" id="wolunNowLabel"></span></div>
+        <div class="scroll-row wolun-row-grid" id="wolunRow"><div class="empty-row-msg">미상</div></div>
+      </div>
     </div>
 
     <div class="card">
       <div class="card-title">
-        <span>사주 원국 (四柱原局)</span>
-        <span style="font-size:11px; color:var(--text-muted);" id="outAdjustNote">대기 중</span>
-      </div>
-      <div class="rel-bar" id="relBar">
-        <div class="rel-col">
-          <div class="rel-col-title">합 (천간·육·삼·암)</div>
-          <div class="rel-empty">-</div>
-        </div>
-        <div class="rel-col">
-          <div class="rel-col-title">형·충·파·해·원진</div>
-          <div class="rel-empty">-</div>
+        <span>사주 분석 리포트 (2027~2029)</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn-icon" id="btnCopyAi" onclick="copyAiReportText()">📋 리포트 복사</button>
+          <button class="btn-ai" id="btnGenAi" onclick="generateAiReport()">✨ 상세 분석 리포트 생성</button>
         </div>
       </div>
-      <div class="pillar-grid" id="pillarGrid"></div>
-
-      <div class="jijang-wrap" id="jijangWrap">
-        <div class="jijang-title">지장간 (支藏干 · 오행색 / 십성)</div>
-        <table class="jijang-table" id="jijangTable"></table>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab(0, this)">1. 사주 오행 풀이</button>
+        <button class="tab-btn" onclick="showTab(1, this)">2. 신살 및 생애 주기운</button>
+        <button class="tab-btn" onclick="showTab(2, this)">3. 대운 주기</button>
+        <button class="tab-btn" onclick="showTab(3, this)">4. 3년 운의 흐름(2027~2029)</button>
+        <button class="tab-btn" onclick="showTab(4, this)">5. 추가 항목 Q&A</button>
+        <button class="tab-btn" onclick="showTab(5, this)">6. 개운 항목</button>
       </div>
-
-      <div class="gm-summary" id="gmSummary">
-        <span><strong>공망 (空亡):</strong> -</span>
-        <span style="font-size:11px;">일주 기준</span>
-      </div>
-      <div class="oheng-bar" id="ohengBar"></div>
+      <div id="reportContent" class="report-box"></div>
     </div>
-
-    <div class="card">
-      <div class="card-title"><span>대운 (大運)</span><span style="font-size:11px; color:var(--text-muted);">12신살 → 합 → 형충파원진 → 특수신살 → 길신</span></div>
-      <div class="scroll-row" id="daeunRow"><div class="empty-row-msg">미상</div></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><span>세운 (歲運)</span><span style="font-size:11px; color:var(--text-muted);" id="seunNowLabel"></span></div>
-      <div class="scroll-row" id="seunRow"><div class="empty-row-msg">미상</div></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><span id="wolunTitle">월운 (양력)</span><span style="font-size:11px; color:var(--text-muted);" id="wolunNowLabel"></span></div>
-      <div class="scroll-row wolun-row-grid" id="wolunRow"><div class="empty-row-msg">미상</div></div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">
-      <span>사주풀이 리포트</span>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button class="btn-icon" id="btnCopyAi" onclick="copyAiReportText()">📋 풀이 복사</button>
-        <button class="btn-ai" id="btnGenAi" onclick="generateAiReport()">✨ Gemini AI 사주풀이 생성</button>
-      </div>
-    </div>
-    <div class="tabs">
-      <button class="tab-btn active" onclick="showTab(0, this)">1. 원국 분석</button>
-      <button class="tab-btn" onclick="showTab(1, this)">2. 주요 신살</button>
-      <button class="tab-btn" onclick="showTab(2, this)">3. 생애 주기</button>
-      <button class="tab-btn" onclick="showTab(3, this)">4. 3년 운세(2026~2028)</button>
-      <button class="tab-btn" onclick="showTab(4, this)">5. 추가 질문 Q&A</button>
-    </div>
-    <div id="reportContent" class="report-box"></div>
   </div>
 </div>
 
@@ -632,12 +644,11 @@ function get12SinsalName(baseJ, targetJ) {
   return SINSAL_12_NAMES[idx];
 }
 
-// 고신·과숙 (년지 방합 기준)
 function getGoshinGwasuk(yearJ) {
-  if ([11, 0, 1].includes(yearJ)) return { goshin: 2, gwasuk: 10 }; // 해자축 -> 인(고신), 술(과숙)
-  if ([2, 3, 4].includes(yearJ))  return { goshin: 5, gwasuk: 1 };  // 인묘진 -> 사(고신), 축(과숙)
-  if ([5, 6, 7].includes(yearJ))  return { goshin: 8, gwasuk: 4 };  // 사오미 -> 신(고신), 진(과숙)
-  return { goshin: 11, gwasuk: 7 };                                 // 신유술 -> 해(고신), 미(과숙)
+  if ([11, 0, 1].includes(yearJ)) return { goshin: 2, gwasuk: 10 };
+  if ([2, 3, 4].includes(yearJ))  return { goshin: 5, gwasuk: 1 };
+  if ([5, 6, 7].includes(yearJ))  return { goshin: 8, gwasuk: 4 };
+  return { goshin: 11, gwasuk: 7 };
 }
 
 function getCategorizedSinsal(targetG, targetJ, dayG, dayJ, yearJ, monthJ, gmPair, isDayPillar=false, include12=true, natJSet=null) {
@@ -646,7 +657,6 @@ function getCategorizedSinsal(targetG, targetJ, dayG, dayJ, yearJ, monthJ, gmPai
   const good = [];
   const add = (arr, t, cls='') => { if (!arr.some(x => x.t === t)) arr.push({ t, cls }); };
 
-  // 1) 12신살
   if (include12) {
     const s12y = get12SinsalName(yearJ, targetJ);
     const s12d = get12SinsalName(dayJ, targetJ);
@@ -657,16 +667,11 @@ function getCategorizedSinsal(targetG, targetJ, dayG, dayJ, yearJ, monthJ, gmPai
     add(s12, s12d, ['년살','역마살','화개살','장성살','반안살'].includes(s12d) ? '' : 'bad');
   }
 
-  // 2) 특수신살 (공망 · 천라지망 · 고신·과숙 · 양인 · 비인 등)
   if (gmPair.includes(targetJ)) add(special, '공망', 'gm');
-
-  // 천라(술·해: 10,11) / 지망(진·사: 4,5)
   if (natJSet) {
     if ((targetJ === 10 && natJSet.has(11)) || (targetJ === 11 && natJSet.has(10))) add(special, '천라살', 'bad');
     if ((targetJ === 4 && natJSet.has(5)) || (targetJ === 5 && natJSet.has(4))) add(special, '지망살', 'bad');
   }
-
-  // 고신 · 과숙
   const gg = getGoshinGwasuk(yearJ);
   if (targetJ === gg.goshin) add(special, '고신살', 'bad');
   if (targetJ === gg.gwasuk) add(special, '과숙살', 'bad');
@@ -682,7 +687,6 @@ function getCategorizedSinsal(targetG, targetJ, dayG, dayJ, yearJ, monthJ, gmPai
   if ([0,7].includes(targetG) || [3,6,8].includes(targetJ)) add(special, '현침살', '');
   if ({ 0:9, 9:0, 1:6, 6:1, 2:7, 7:2, 3:8, 8:3, 4:11, 11:4, 5:10, 10:5 }[dayJ] === targetJ) add(special, '귀문관살', 'bad');
 
-  // 3) 길신 · 귀인 (기존 + 천의성 · 복성귀인 · 국인귀인 · 일덕귀인)
   const cheondeokGan = { 2:3, 3:8, 4:7, 5:8, 6:1, 7:0, 8:9, 9:2, 10:1, 11:0, 0:5, 1:6 };
   const cheondeokJi  = { 3:8, 6:11, 9:2, 0:5 };
   if (cheondeokGan[monthJ] === targetG || cheondeokJi[monthJ] === targetJ) add(good, '천덕귀인', 'good');
@@ -710,18 +714,11 @@ function getCategorizedSinsal(targetG, targetJ, dayG, dayJ, yearJ, monthJ, gmPai
   const rokJ = geonrok[dayG];
   if (targetJ === (rokJ + 1) % 12 || targetJ === (rokJ + 11) % 12) add(good, '협록', 'good');
 
-  // 천의성 (월지 바로 앞 지지)
   if (targetJ === (monthJ + 11) % 12) add(good, '천의성', 'good');
-
-  // 복성귀인 (일간 기준)
   const bokseong = { 0:[2,0], 1:[3,1], 2:[2,0], 3:[11,9], 4:[8], 5:[7], 6:[6], 7:[5], 8:[4], 9:[3] };
   if (bokseong[dayG]?.includes(targetJ)) add(good, '복성귀인', 'good');
-
-  // 국인귀인 (일간 기준)
   const gukin = [10, 11, 1, 2, 1, 2, 4, 5, 7, 8];
   if (gukin[dayG] === targetJ) add(good, '국인귀인', 'good');
-
-  // 일덕귀인 (갑인·병진·무진·경진·임술 일주)
   if (isDayPillar && [[0,2],[2,4],[4,4],[6,4],[8,10]].some(x => x[0]===dayG && x[1]===dayJ)) add(good, '일덕귀인', 'good');
 
   return { s12, special, good };
@@ -921,8 +918,11 @@ function deleteSavedProfile(idx) {
 function getCalType() { return document.querySelector('input[name="calType"]:checked')?.value || 'solar'; }
 function onCalTypeChange() {
   const isLunar = getCalType() === 'lunar';
-  document.getElementById('leapWrap').style.display = isLunar ? 'inline-flex' : 'none';
-  if (!isLunar) document.getElementById('chkLeap').checked = false;
+  const leapWrap = document.getElementById('leapWrap');
+  const chkLeap = document.getElementById('chkLeap');
+  chkLeap.disabled = !isLunar;
+  leapWrap.classList.toggle('disabled', !isLunar);
+  if (!isLunar) chkLeap.checked = false;
   document.getElementById('dateModalTitle').textContent = isLunar ? '생년월일 선택 (음력)' : '생년월일 선택 (양력)';
 }
 function initDateSelectors() {
@@ -1052,28 +1052,44 @@ async function copyChartImage() {
   }
 }
 
-async function copyAiReportText() {
-  if (!aiReportData) return alert('먼저 [✨ Gemini AI 사주풀이 생성]을 눌러 리포트를 생성해 주세요.');
+function getSajuHanjaTitle() {
   const s = currentSaju;
-  const text = `[${s.name}님 (${s.myeongText}, 연제 ${s.korAge}세) AI 사주풀이]
-1. 원국 분석
+  const hj = (p) => p ? `${GAN[p.g]}${JI[p.j]}` : '未詳';
+  const timePart = s.hourP ? `, ${hj(s.hourP)}時` : '';
+  return `${s.name}님 사주 및 3년 운의 흐름 (사주명세: ${hj(s.yearP)}年, ${hj(s.monthP)}月, ${hj(s.dayP)}日${timePart})`;
+}
+
+async function copyAiReportText() {
+  if (!aiReportData) return alert('먼저 [✨ 상세 분석 리포트 생성]을 눌러 리포트를 생성해 주세요.');
+  const s = currentSaju;
+  const notice = s.isUnknown
+    ? `\n※ 본 리포트는 태어난 시간을 제외한 3주 6자를 바탕으로 분석되었습니다. 시주(時柱)가 누락되어 4주 8자 전체 분석 대비 일부 정확도가 부족할 수 있음을 미리 양해 부탁드립니다.\n`
+    : '';
+  const text = `${getSajuHanjaTitle()}${notice}
+
+1. 사주 오행 풀이
+[목:${s.counts.wood}, 화:${s.counts.fire}, 토:${s.counts.earth}, 금:${s.counts.metal}, 수:${s.counts.water}]
 ${aiReportData.wonkuk}
 
-2. 주요 신살·귀인
+2. 신살 풀이 및 생애 주기운
 ${aiReportData.sinsal}
 
-3. 생애 주기(대운)
+3. 대운 주기
 ${aiReportData.lifecycle}
 
-4. 3년 운세 (2026~2028)
-- 2026년 병오년: ${aiReportData.year2026}
-- 2027년 정미년: ${aiReportData.year2027}
-- 2028년 무신년: ${aiReportData.year2028}`;
+4. 2027년 세운 및 월운
+${aiReportData.year2027}
+
+5. 2028년 운의 흐름
+${aiReportData.year2028}
+
+6. 2029년 운의 흐름
+${aiReportData.year2029}`;
   try {
     await navigator.clipboard.writeText(text);
     const btn = document.getElementById('btnCopyAi');
     btn.textContent = '✅ 복사됨!';
-    setTimeout(() => { btn.textContent = '📋 풀이 복사'; }, 1500);
+    setTimeout(() => { btn.textContent = '📋 리포트 복사'; }, 1500);
   } catch (e) {
     alert('복사 권한이 없습니다. 텍스트를 직접 선택해 복사해 주세요.');
   }
@@ -1103,7 +1119,7 @@ function saveApiKey() {
     localStorage.setItem('gemini_api_key', key);
     localStorage.setItem('gemini_model', model);
     document.getElementById('apiBadge').textContent = '연결됨';
-    document.getElementById('apiStatus').textContent = '저장 완료! 이제 "Gemini AI 사주풀이 생성" 버튼을 누를 수 있습니다.';
+    document.getElementById('apiStatus').textContent = '저장 완료! 이제 [✨ 상세 분석 리포트 생성] 버튼을 누를 수 있습니다.';
   } else {
     localStorage.removeItem('gemini_api_key');
     document.getElementById('apiBadge').textContent = '미설정';
@@ -1132,45 +1148,6 @@ let currentTab = 0;
 let aiReportData = null;
 let selectedDaeunIdx = 0;
 let selectedSeunYear = null;
-
-function renderEmptyState() {
-  const labels = ['시주', '일주', '월주', '년주'];
-  document.getElementById('relBar').innerHTML = `
-    <div class="rel-col">
-      <div class="rel-col-title">합 (천간·육·삼·암)</div>
-      <div class="rel-empty">-</div>
-    </div>
-    <div class="rel-col">
-      <div class="rel-col-title">형·충·파·해·원진</div>
-      <div class="rel-empty">-</div>
-    </div>`;
-  document.getElementById('pillarGrid').innerHTML = labels.map(l => `
-    <div class="pillar-col">
-      <div class="p-label">${l}</div>
-      <div class="p-sub">-</div>
-      <div class="hanja-box empty">미상</div>
-      <div class="hanja-box empty">미상</div>
-      <div class="p-detail">-</div>
-      <div class="p-unseong">-</div>
-      <div class="p-napeum" style="border-color:var(--border); color:var(--text-muted);">-</div>
-      <div class="p-sinsal-list"><span class="ss-none">-</span></div>
-    </div>`).join('');
-  document.getElementById('jijangTable').innerHTML = `
-    <thead><tr><th>시지</th><th>일지</th><th>월지</th><th>년지</th></tr></thead>
-    <tbody><tr><td>-</td><td>-</td><td>-</td><td>-</td></tr></tbody>`;
-  document.getElementById('gmSummary').innerHTML = `<span><strong>공망 (空亡):</strong> -</span><span style="font-size:11px;">일주 기준</span>`;
-  document.getElementById('ohengBar').innerHTML = `
-    <div class="oheng-item"><span style="background:var(--wood-bd)"></span>목 -</div>
-    <div class="oheng-item"><span style="background:var(--fire-bd)"></span>화 -</div>
-    <div class="oheng-item"><span style="background:var(--earth-bd)"></span>토 -</div>
-    <div class="oheng-item"><span style="background:var(--metal-bg)"></span>금 -</div>
-    <div class="oheng-item"><span style="background:var(--water-bg)"></span>수 -</div>
-  `;
-  document.getElementById('daeunRow').innerHTML = `<div class="empty-row-msg">미상</div>`;
-  document.getElementById('seunRow').innerHTML = `<div class="empty-row-msg">미상</div>`;
-  document.getElementById('wolunRow').innerHTML = `<div class="empty-row-msg">미상</div>`;
-  renderReport(0);
-}
 
 function renderJijangganTable(cols, dayG) {
   const thHtml = cols.map(c => `<th>${c.label}${c.p ? ` (${JI[c.p.j]})` : ''}</th>`).join('');
@@ -1459,6 +1436,9 @@ function calculateSaju() {
     if (korAge >= age && korAge < age + 10) { defaultIdx = i; break; }
   }
   selectDaeun(defaultIdx);
+
+  // 계산 완료 후 결과 영역 표시
+  document.getElementById('resultSection').classList.add('visible');
   renderReport(currentTab);
 }
 
@@ -1468,7 +1448,7 @@ function buildSajuSummaryText() {
   return `이름: ${s.name}, 구분: ${s.myeongText}, 연제(나이): ${s.korAge}세
 생년월일: 양력 ${s.y}-${s.m}-${s.d}${s.lunarStr || ''} ${s.isUnknown ? '시간 미상' : `${s.hh}:${s.mm} (보정 ${s.adjH}:${s.adjM})`}
 사주 원국: 년주 ${pStr(s.yearP)} / 월주 ${pStr(s.monthP)} / 일주 ${pStr(s.dayP)} / 시주 ${pStr(s.hourP)}
-오행 분포: 목 ${s.counts.wood}, 화 ${s.counts.fire}, 토 ${s.counts.earth}, 금 ${s.counts.metal}, 수 ${s.counts.water}
+오행 분포: [목:${s.counts.wood}, 화:${s.counts.fire}, 토:${s.counts.earth}, 금:${s.counts.metal}, 수:${s.counts.water}]
 공망: ${s.gmText}
 합·충·형·파·원진: ${s.rels.join(', ') || '없음'}
 대운 정보: 대운수 ${s.daeunNum}, ${s.isForward ? '순행' : '역행'}`;
@@ -1492,32 +1472,40 @@ async function callGemini(promptText, expectJson = false) {
   return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
 }
 
+// 사주분석2027 스킬 규격 반영 프롬프트
 async function generateAiReport() {
   if (!currentSaju) return alert('먼저 생년월일을 입력하고 [만세력 보기 & 기본 분석]을 눌러주세요.');
   const btn = document.getElementById('btnGenAi');
   btn.disabled = true; btn.textContent = '⏳ 분석 중...';
   try {
-    const prompt = `당신은 아첨 없이 논리적·객관적으로 분석하는 사주 명리학 전문가입니다.
-아래 확정된 만세력 데이터만 기준으로 분석하세요. 없는 글자나 신살을 지어내지 마세요.
+    const prompt = `당신은 명리학과 비즈니스 컨설팅에 정통한 인간 전문가입니다.
+아래 확정된 만세력 데이터만 기준으로 아첨 없이 진실되고 논리적으로 분석하여 정중한 비즈니스 컨설팅 리포트 문체로 작성하세요.
+
+[작성 규칙]
+1. 본문에 'AI', 'Gamma AI', '인공지능', '언어모델', '프롬프트', '개운', '의뢰인'이라는 단어를 절대 사용하지 마세요. 이름은 '${currentSaju.name}'을 그대로 사용하세요.
+2. 여는 글, 중간 요약, 맺음말을 임의로 넣지 마세요.
+3. 없는 글자나 신살을 지어내지 마세요.
+4. 각 항목은 프레젠테이션 슬라이드 한 장을 채울 수 있도록 풍성하고 근거 중심으로 서술하세요.
+
 [만세력 데이터]
 ${buildSajuSummaryText()}
 
-반드시 아래 JSON 형식으로만 응답하세요(한국어, 핵심 위주, 각 항목 3~5문장):
+반드시 아래 JSON 형식으로만 응답하세요:
 {
-  "wonkuk": "일간 강약, 오행 균형, 납음오행, 12운성 흐름 및 핵심 조언",
-  "sinsal": "해당 원국에서 확인되는 주요 신살·귀인(천라지망·고신·과숙·천의성·복성·국인·일덕 등)과 현실적 활용법",
-  "lifecycle": "대운 흐름(초년·중년·말년)과 전략 포인트",
-  "year2026": "2026년 병오년 흐름 및 조언",
-  "year2027": "2027년 정미년 흐름 및 조언",
-  "year2028": "2028년 무신년 흐름 및 조언"
+  "wonkuk": "천간지지로 본 음양 및 오행 비중 심층 분석, 일주 중심의 심층 성향 및 운명적 특징 상세 풀이",
+  "sinsal": "사주 내 주요 신살의 작용을 먼저 설명하고, 반드시 아래 4개 소제목을 포함해 상세히 기술:\\n[초년운]: 환경과 학업, 성장의 특징\\n[청년운]: 독립, 연애, 진로 및 사회 진출의 특징\\n[장년운]: 사회적 활동, 직업적 성취, 재물의 흐름\\n[노년운]: 인생 후반기의 안정, 결실, 건강 흐름",
+  "lifecycle": "현재 지나고 있는 대운의 흐름과 다가오는 변화의 핵심 포인트 분석",
+  "year2027": "2027년 정미(丁未)년 전체 흐름 및 특징, 상반기/하반기 월별 상세 흐름과 대응 전략",
+  "year2028": "2028년 무신(戊申)년 전체 흐름 및 특징, 상반기/하반기 상세 분석 및 비즈니스 포인트",
+  "year2029": "2029년 기유(己酉)년 전체 흐름 및 특징, 상반기/하반기 상세 분석 및 비즈니스 포인트"
 }`;
     const raw = await callGemini(prompt, true);
     aiReportData = JSON.parse(raw);
     renderReport(currentTab);
-    btn.textContent = '✅ AI 분석 완료 (다시 생성)';
+    btn.textContent = '✅ 리포트 생성 완료 (다시 생성)';
   } catch (e) {
     alert(e.message);
-    btn.textContent = '✨ Gemini AI 사주풀이 생성';
+    btn.textContent = '✨ 상세 분석 리포트 생성';
   } finally { btn.disabled = false; }
 }
 
@@ -1526,17 +1514,206 @@ async function askCustomQuestion(qText) {
   const q = (qText || document.getElementById('qaInput')?.value || '').trim();
   if (!q) return;
   const box = document.getElementById('qaAnswerBox');
-  if (box) box.innerHTML = `<div class="report-section"><h4>질문: ${q}</h4>⏳ Gemini가 사주 원국을 바탕으로 답변을 작성 중입니다...</div>`;
+  if (box) box.innerHTML = `<div class="report-section"><h4>추가항목: ${q}</h4>⏳ 명리학적 근거를 바탕으로 분석을 작성 중입니다...</div>`;
   try {
-    const prompt = `아래 사주 데이터를 바탕으로 질문에 냉철하고 현실적으로 4~6문장으로 답하세요.
+    const prompt = `당신은 명리학과 비즈니스 컨설팅 전문가입니다. 'AI', '개운', '의뢰인' 단어를 사용하지 말고, '${currentSaju.name}'님 호칭을 사용하세요. 아래 사주 데이터를 바탕으로 주제에 대해 근거를 들어 상세하고 냉철하게 분석하세요.
 [만세력 데이터]
 ${buildSajuSummaryText()}
-[질문]
+[추가항목 주제]
 ${q}`;
     const ans = await callGemini(prompt, false);
-    if (box) box.innerHTML = `<div class="report-section"><h4>질문: ${q}</h4>${ans}</div>`;
+    if (box) box.innerHTML = `<div class="report-section"><h4>7. 추가항목: ${q}</h4>${ans}</div>`;
   } catch (e) {
     if (box) box.innerHTML = `<div class="report-section"><h4>안내</h4>${e.message}</div>`;
+  }
+}
+
+const GAEUN_PARTS = [
+  {
+    title: '<파트 1> 사주에서 치성교화로 넘어가기전에 깔아두는교화.',
+    text: `아 근데 제가 사주는 많이 봐드리긴하는데요
+개운법까지는 잘 이야기 하지는 않긴한데요.
+혹시 개운법 들어본적있으세요?
+
+개명하거나 금이 없으면 금을 차고 다닌다거나 수가 없으면
+물가에 산다던지
+유퀴즈에 유명한 역술가 나와서 관악산에 가면 개운이 된다고 해서
+그뒤로 관악산에 사람들 진짜 많이 가더라고요.
+
+근데 꼭 그런방법을 추천드리지는 않아요.
+왜냐면 하는거 대비 좀 미미하긴해요.
+저도 확실한거 아니면 말씀안드리긴하는에요.
+
+혹시 개운법 하나 들어보실래요?`
+  },
+  {
+    title: '<파트2>',
+    text: `아 혹~시!
+시청역쪽에 덕수궁있는거 아시나요?
+그앞에 웨스틴 조선호텔이 있습니다.
+
+그터가 환구단이라는터인데요
+1899년도에 고종이 처음 대한제국을 선언했던 곳인데요
+
+왜 이야기를 하냐면
+한 국가도 국운이라는게 있어서
+국운이 다하면 나라는 망한다고
+해요.
+
+조선왕조는 500년이 가고요.
+결국 망했는데요.
+고종이 새로운 국가 대한제국을 선언을 하거든요.
+
+근데 문제는 뭐냐면 
+나라가 부강할때 국호를 바꾼게 아니라 쫄딱 망한상태에서 바꾼거다 보니 
+국운이 없는거에요 
+명성황후도 시해되고 고정도 언제 독살당할지도 모르고요
+
+안되겠다 싶어서 
+덕수궁앞에 환구단
+즉 단을 쌓아서 궁중예법하고 제천행사를 한거에요.
+국운을 살리기 위해서요
+
+원래는 우리나라가 풍수적으로 보면 인국수도 적고 자원도 부족하고 열강들에의해 둘러 쌓여 있어서 기를 펴기가 어려운 형국이라고 합니다.
+
+근데 150년정도 시간이 지나서
+출산률도 적은데 일단 사람이
+태어났다고 하면 
+자꾸 인재들이 태어나는거에요.
+
+BTS 케이팝 반도체 등등
+이렇게 열악한 나라에서 
+지속적으로 운이 발생하니깐
+다들 신기해 하는거에요
+
+아 그래서 다른게 개운이 아니라
+그때 고종이 했었던 그 궁중예법과 제천행사가 진짜 개운이 된다고해요
+
+이건 무당이나 스님들이 해줄수 있는게 아니라 저처럼 공부한사람 도움을 받아서
+평생 한번이 이름하고 생년월일을 적어주시면 
+한지에다 한자로 써드려요 
+그걸 잡고 태우기만 하셔도 
+개운은 된다고 합니다.
+
+아무래도 평생 한번이다 보니
+태우는 날짜가 중요하긴 한데요
+
+이런쪽으로 관심없다 싶으면 
+그냥 못들은걸로 하시면 되는데
+한번개운해보고 싶다고 하시면
+도와드리고 있긴 해요.
+
+저도 사주는 많이 봐드리지만
+개운한것 까지 아무나 이야기 하지는 않는데요.
+아~이분은 시기적으로 너무 중요한 시점이고 개운하시면 진짜 잘될거 같다!
+라고하는분들은 특별히 도와드리고 있긴해요.
+
+저도 촉이 있어서 개운하시면 진짜 잘되실거 같긴해요.
+개운하신분들이 대체적을 잘되시긴했어요.
+워낙에 신청하시는분들이 많아서
+다는 못도와드리긴하는데요
+사주를 보고 인연되고
+시기적으로 너무 중요한 시점인데 잘못쓰고 있는거 같다
+아깝다 하시는 분들은
+특별히 도와드리는거긴해요
+
+혹시 한번 개운해보시면 어떠세요?`
+  },
+  {
+    title: '<파트3> 여기서 기운이 잡히거나 좀더 땡겨야 되는상황에서.',
+    text: `2부.
+옛말에 무척 잘산다 하는데요
+척이 없어야 잘산다는 뜻인데요
+없을무 가로막을 척 
+척이 없어야 잘산다는 말이에요.
+
+즉 
+내가 백미터 달리기를 할때 
+중간에 허들이 있는거나 마찬가지고요.
+
+내가 벤츠고 포르쉐라고 할지라도
+서울출퇴근길만 다니면 갑갑하잖아요.
+진짜 개운이 되면 아 내가 이렇게 까지 엔진이 좋았구나 할수있거든요.
+
+개운하시면 실제로 더 잘되실거 같긴한데요.`
+  },
+  {
+    title: '<파트4> 개운해보고 싶다고 했을때',
+    text: `그럼 주의 사항이 있는데요.
+
+부정타지 않는게 중요해요.
+혹시 부정탄다는게 무슨말인지 아시나요?
+돼지꿈꾸고나서도 무심결에 돼지꿈꿨는데 로또나 살까~
+하는순간에 꿈에 운이 날아간다고 해요.
+
+입살이보살이라고 하고요
+호사다마라고 해서요
+복이 클수록 부정도 타고 화가 먼저 온다고 하거든요.
+
+태워서 올라가는데 100일이 걸린다고해요.
+그기간 만큼은 혼자 알고 있는게 좋다고 해요
+
+그리고 관혼상제 예법이라고해서요
+제사 고사폐백 돌잔치 이런게 관혼상제 예법인데요.
+상에 음식을 차리고 초를 켜고 향을 피우는거 다 똑같긴해요.
+다만 거기 올라가는 음식은 필요하긴해요
+아무것도 안올려놓고 할수는 없고요
+보통 주과포 같은것을 올린다고해요
+
+주는 백화수복 같은거고요
+포는 황태포 과는 과일같은건데요.
+정해진건 아니고요. 사업하고 정치하시는분들은 평생한번이거 이런거 중요하게 생각하셔서 풍성하게 하시고요.
+
+일반적인 경우는 제사지내는 정도 생각하셔서 하시기도 하시고요
+
+형편이 어렵거나 학생분들은
+소박하게 하기도 하는데요
+
+저는 복비 안받고 복짓는 마음으로 도와드리거고요.
+어차피 다 음식준비하는거라 
+저는 상관없긴한데요.
+
+예전에 폰가게하시는 부부가 있었는데요
+15년동안 한자리에서 장사를
+하셨는데 장사가 너무 안되셔서
+개운을 도와드렸는데요.
+개운하시고 다음달에 오셔서 혹시 한번더 할수있냐고 하시더라고요
+아 이거 두번은 못한다!근데 혹시 무슨일 있으셨냐고 하니깐
+실은 평균적으로 10-20대정도 폰을 판매하시다가 개운하시고 다음달에 80대정도 파셨다고요
+이게 뭐가 싶어서 한번더 하고싶다고 하셨거든요.
+근데 그렇게 잘되심 그냥 계속 하심 되지 왜 또 하고 싶냐고 하니깐
+솔직히 처음에는 못믿더운 마음에 주과포만 올려놓고했는데 막상 잘되니깐
+좀더 구색을 갖춰서 할거 하는거에요
+그래도 이건 두번은 못하거든요
+
+그래서 
+간혹 후회하시는분들이 있으세요.
+근데 정성들인건 절대 어디 안가고요
+반드시  더크게 돌아오거든요.
+그래서 각자의 형편과 수준이 있다보니 내가 이정도하면
+후회하지 않게다!
+그정도 하시면 됩니다.
+
+무당이나 스님들은 아무래도
+직업이다보니 
+얼마짜리라고 이야기하는데요
+저는 직업으로 하는것도 아니고
+순수하게 도와드리는거라서요
+편하게 말씀하시면 되요
+혹시 음식올린다면 어느정도
+가능하세요?`
+  }
+];
+
+async function copyGaeunPart(partIdx) {
+  const text = partIdx === -1
+    ? GAEUN_PARTS.map(p => `${p.title}\n\n${p.text}`).join('\n\n====================\n\n')
+    : `${GAEUN_PARTS[partIdx].title}\n\n${GAEUN_PARTS[partIdx].text}`;
+  try {
+    await navigator.clipboard.writeText(text);
+    alert(partIdx === -1 ? '개운 항목 전체가 복사되었습니다.' : `파트 ${partIdx + 1} 내용이 복사되었습니다.`);
+  } catch (e) {
+    alert('복사 권한이 없습니다. 텍스트를 직접 선택해 복사해 주세요.');
   }
 }
 
@@ -1549,41 +1726,58 @@ function showTab(idx, btn) {
 
 function renderReport(idx) {
   const el = document.getElementById('reportContent');
-  if (!currentSaju) {
-    el.innerHTML = `<div class="report-section"><h4>대기 중</h4>생년월일을 입력하고 <strong>[만세력 보기 & 기본 분석]</strong>을 누르면 이곳에 결과가 표시됩니다.</div>`;
+
+  if (idx === 5) {
+    const partsHtml = GAEUN_PARTS.map((p, i) => `
+      <div class="report-section">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
+          <h4 style="margin:0;">${p.title}</h4>
+          <button type="button" class="btn-icon" style="padding:3px 8px; font-size:11px;" onclick="copyGaeunPart(${i})">📋 복사</button>
+        </div>${p.text}</div>`).join('');
+    el.innerHTML = `
+      <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+        <button type="button" class="btn-ai" onclick="copyGaeunPart(-1)">📋 전체 내용 복사</button>
+      </div>
+      ${partsHtml}`;
     return;
   }
+
+  if (!currentSaju) return;
   const s = currentSaju;
   const dm = GAN_KR[s.dayP.g] + GAN[s.dayP.g];
+  const headerHtml = `<div style="font-size:14px; font-weight:800; color:var(--accent); margin-bottom:8px;">${getSajuHanjaTitle()}</div>` +
+    (s.isUnknown ? `<div class="report-notice">※ 본 리포트는 태어난 시간을 제외한 3주 6자를 바탕으로 분석되었습니다. 시주(時柱)가 누락되어 4주 8자 전체 분석 대비 일부 정확도가 부족할 수 있음을 미리 양해 부탁드립니다.</div>` : '');
+
   if (idx === 0) {
-    el.innerHTML = aiReportData
-      ? `<div class="report-section"><h4>✨ AI 원국 분석</h4>${aiReportData.wonkuk}</div>`
-      : `<div class="report-section"><h4>기본 원국 요약</h4><strong>${s.name}</strong>님(${s.myeongText}, 연제 ${s.korAge}세)의 일간은 <strong>${dm}</strong>입니다. 상단의 <strong>[✨ Gemini AI 사주풀이 생성]</strong> 버튼을 누르면 확정된 원국 데이터를 바탕으로 심층 풀이가 채워집니다.</div>`;
+    const ohengStr = `[목:${s.counts.wood}, 화:${s.counts.fire}, 토:${s.counts.earth}, 금:${s.counts.metal}, 수:${s.counts.water}]`;
+    el.innerHTML = headerHtml + (aiReportData
+      ? `<div class="report-section"><h4>1. 사주 오행 풀이</h4><div style="font-weight:700; margin-bottom:6px;">${ohengStr}</div>${aiReportData.wonkuk}</div>`
+      : `<div class="report-section"><h4>1. 사주 오행 풀이</h4><div style="font-weight:700; margin-bottom:6px;">${ohengStr}</div><strong>${s.name}</strong>님(${s.myeongText}, 연제 ${s.korAge}세)의 일간은 <strong>${dm}</strong>입니다. 상단의 <strong>[✨ 상세 분석 리포트 생성]</strong> 버튼을 누르면 2027~2029년 포함 비즈니스 컨설팅 리포트가 작성됩니다.</div>`);
   } else if (idx === 1) {
-    el.innerHTML = aiReportData
-      ? `<div class="report-section"><h4>✨ AI 주요 신살·귀인 풀이</h4>${aiReportData.sinsal}</div>`
-      : `<div class="report-section"><h4>주요 신살 안내</h4>월지 <strong>${JI_KR[s.monthP.j]}</strong>, 일지 <strong>${JI_KR[s.dayP.j]}</strong>, 공망 <strong>${s.gmText}</strong> 기준의 상세 풀이는 <strong>[✨ Gemini AI 사주풀이 생성]</strong>을 눌러 확인하세요.</div>`;
+    el.innerHTML = headerHtml + (aiReportData
+      ? `<div class="report-section"><h4>2. 신살 풀이 및 생애 주기운</h4>${aiReportData.sinsal}</div>`
+      : `<div class="report-section"><h4>2. 신살 풀이 및 생애 주기운</h4>월지 <strong>${JI_KR[s.monthP.j]}</strong>, 일지 <strong>${JI_KR[s.dayP.j]}</strong>, 공망 <strong>${s.gmText}</strong> 기준의 상세 풀이와 초년·청년·장년·노년운은 <strong>[✨ 상세 분석 리포트 생성]</strong>을 눌러 확인하세요.</div>`);
   } else if (idx === 2) {
-    el.innerHTML = aiReportData
-      ? `<div class="report-section"><h4>✨ AI 생애 주기(대운) 흐름</h4>${aiReportData.lifecycle}</div>`
-      : `<div class="report-section"><h4>대운 정보</h4>대운수 <strong>${s.daeunNum} (${s.isForward ? '순행' : '역행'})</strong> 기준의 생애 주기 분석은 <strong>[✨ Gemini AI 사주풀이 생성]</strong>을 눌러 확인하세요.</div>`;
+    el.innerHTML = headerHtml + (aiReportData
+      ? `<div class="report-section"><h4>3. 대운 주기</h4>${aiReportData.lifecycle}</div>`
+      : `<div class="report-section"><h4>3. 대운 주기</h4>대운수 <strong>${s.daeunNum} (${s.isForward ? '순행' : '역행'})</strong> 기준의 현재 대운 및 변화 포인트는 <strong>[✨ 상세 분석 리포트 생성]</strong>을 눌러 확인하세요.</div>`);
   } else if (idx === 3) {
-    el.innerHTML = aiReportData
+    el.innerHTML = headerHtml + (aiReportData
       ? `
-        <div class="report-section"><h4>2026년 (병오년 · 丙午)</h4>${aiReportData.year2026}</div>
-        <div class="report-section"><h4>2027년 (정미년 · 丁未)</h4>${aiReportData.year2027}</div>
-        <div class="report-section"><h4>2028년 (무신년 · 戊申)</h4>${aiReportData.year2028}</div>`
-      : `<div class="report-section"><h4>3년 운세 (2026~2028)</h4>2026년 병오년, 2027년 정미년, 2028년 무신년의 상세 운세는 <strong>[✨ Gemini AI 사주풀이 생성]</strong>을 눌러 확인하세요.</div>`;
+        <div class="report-section"><h4>4. 2027년 세운 및 월운 (정미년 · 丁未)</h4>${aiReportData.year2027}</div>
+        <div class="report-section"><h4>5. 2028년 운의 흐름 (무신년 · 戊申)</h4>${aiReportData.year2028}</div>
+        <div class="report-section"><h4>6. 2029년 운의 흐름 (기유년 · 己酉)</h4>${aiReportData.year2029}</div>`
+      : `<div class="report-section"><h4>2027~2029년 3년 운의 흐름</h4>2027년 정미(丁未)년, 2028년 무신(戊申)년, 2029년 기유(己酉)년의 상세 분석은 <strong>[✨ 상세 분석 리포트 생성]</strong>을 눌러 확인하세요.</div>`);
   } else {
     el.innerHTML = `
       <div class="qa-input-row">
-        <input type="text" id="qaInput" placeholder="궁금한 점을 입력하세요 (예: 올해 이직 운)">
-        <button class="btn-ai" onclick="askCustomQuestion()">질문</button>
+        <input type="text" id="qaInput" placeholder="추가항목 주제 입력 (예: 올해 이직 및 사업 확장)">
+        <button class="btn-ai" onclick="askCustomQuestion()">분석</button>
       </div>
       <div class="qa-chips">
-        <div class="qa-chip" onclick="askCustomQuestion('올해 이직/취업 운이 어떨까요?')">이직/취업 운</div>
-        <div class="qa-chip" onclick="askCustomQuestion('연애/결혼 흐름은 어떤가요?')">연애/결혼 운</div>
-        <div class="qa-chip" onclick="askCustomQuestion('재물 관리 조언이 궁금해요')">재물 관리 조언</div>
+        <div class="qa-chip" onclick="askCustomQuestion('이직 및 커리어 전환')">이직 및 커리어 전환</div>
+        <div class="qa-chip" onclick="askCustomQuestion('연애 및 결혼 인연')">연애 및 결혼 인연</div>
+        <div class="qa-chip" onclick="askCustomQuestion('재물 및 투자 관리')">재물 및 투자 관리</div>
       </div>
       <div id="qaAnswerBox"></div>`;
   }
@@ -1592,7 +1786,6 @@ function renderReport(idx) {
 initDateSelectors();
 loadApiSettings();
 renderSavedBar();
-renderEmptyState();
 </script>
 </body>
 </html>
