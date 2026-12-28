@@ -67,13 +67,7 @@
     accent-color: var(--accent);
   }
 
-  /* 가변 반응형 컨테이너 */
-  .app-container {
-    width: 100%;
-    max-width: 680px;
-    margin: 0 auto;
-    padding: 12px;
-  }
+  .app-container { width: 100%; max-width: 680px; margin: 0 auto; padding: 12px; }
 
   header {
     display: flex; justify-content: space-between; align-items: center;
@@ -91,10 +85,7 @@
     padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
     display: inline-flex; align-items: center; gap: 6px;
   }
-  .theme-swatch-cur {
-    width: 12px; height: 12px; border-radius: 50%;
-    background: var(--accent); border: 1px solid rgba(128,128,128,0.4);
-  }
+  .theme-swatch-cur { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 1px solid rgba(128,128,128,0.4); }
   .theme-popover {
     display: none; position: absolute; right: 0; top: calc(100% + 6px);
     background: var(--surface); border: 1px solid var(--border);
@@ -111,158 +102,75 @@
   .t-opt.active { border-color: var(--accent); background: var(--accent-soft); }
   .t-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(128,128,128,0.4); }
 
-  .btn-icon {
-    background: var(--surface-2); color: var(--text);
-    border: 1px solid var(--border); border-radius: 8px;
-    padding: 5px 9px; font-size: 12px; font-weight: 600; cursor: pointer;
-  }
-  .btn-copy-img {
-    background: var(--accent); color: var(--accent-fg);
-    border: 1px solid var(--accent); border-radius: 8px;
-    padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
-  }
+  .btn-icon { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 5px 9px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .btn-copy-img { background: var(--accent); color: var(--accent-fg); border: 1px solid var(--accent); border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
   .btn-copy-img:disabled { opacity: 0.6; cursor: wait; }
 
-  .card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 14px; padding: 14px; margin-bottom: 12px;
-  }
-  .card-title {
-    font-size: 14px; font-weight: 700; margin-bottom: 10px;
-    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-  }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .card-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 
   #apiPanel { display: none; border-color: var(--accent); background: var(--accent-soft); }
   #apiPanel.open { display: block; }
   .api-row { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
   .api-row input { flex: 1; min-width: 180px; }
 
-  /* 저장된 명식 바 */
-  .saved-bar {
-    display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
-    margin-bottom: 10px; padding-bottom: 10px;
-    border-bottom: 1px dashed var(--border);
-  }
-  .saved-chip {
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 4px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 600;
-    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-    cursor: pointer;
-  }
+  .saved-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed var(--border); }
+  .saved-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 600; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); cursor: pointer; }
   .saved-chip:hover { border-color: var(--accent); }
-  .saved-del {
-    color: var(--text-muted); font-size: 11px; margin-left: 2px;
-    cursor: pointer; padding: 0 2px;
-  }
+  .saved-del { color: var(--text-muted); font-size: 11px; margin-left: 2px; cursor: pointer; padding: 0 2px; }
 
   .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .form-group { display: flex; flex-direction: column; gap: 4px; }
   label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
-
-  .cal-type-row {
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-    font-size: 12px;
-  }
-  .cal-type-row label {
-    display: inline-flex; align-items: center; gap: 3px;
-    color: var(--text); font-weight: 600; cursor: pointer;
-  }
+  .cal-type-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+  .cal-type-row label { display: inline-flex; align-items: center; gap: 3px; color: var(--text); font-weight: 600; cursor: pointer; }
 
   input[type="text"], input[type="password"], select, .picker-trigger-btn {
     width: 100%; padding: 8px 10px; border-radius: 8px;
     border: 1px solid var(--border); background: var(--surface-2);
-    color: var(--text); font-size: 14px;
-    outline: none;
+    color: var(--text); font-size: 14px; outline: none;
     transition: border-color 0.15s, background 0.15s, color 0.15s;
   }
-  .picker-trigger-btn {
-    display: flex; justify-content: space-between; align-items: center;
-    cursor: pointer; text-align: left; font-family: inherit;
-  }
+  .picker-trigger-btn { display: flex; justify-content: space-between; align-items: center; cursor: pointer; text-align: left; font-family: inherit; }
   .picker-trigger-btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .picker-trigger-btn.empty { color: var(--text-muted); }
   .picker-trigger-icon { font-size: 13px; color: var(--accent); }
-  input[type="text"]:focus, input[type="password"]:focus, select:focus, .picker-trigger-btn:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px var(--accent-soft);
-  }
+  input[type="text"]:focus, input[type="password"]:focus, select:focus, .picker-trigger-btn:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
 
-  /* 커스텀 날짜·시간 선택 모달 */
-  .modal-backdrop {
-    display: none; position: fixed; inset: 0; z-index: 200;
-    background: rgba(0, 0, 0, 0.48);
-    align-items: center; justify-content: center; padding: 16px;
-  }
+  .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 200; background: rgba(0, 0, 0, 0.48); align-items: center; justify-content: center; padding: 16px; }
   .modal-backdrop.open { display: flex; }
-  .modal-box {
-    width: 100%; max-width: 320px;
-    background: var(--surface); color: var(--text);
-    border: 1.5px solid var(--accent); border-radius: 16px;
-    padding: 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.32);
-  }
+  .modal-box { width: 100%; max-width: 320px; background: var(--surface); color: var(--text); border: 1.5px solid var(--accent); border-radius: 16px; padding: 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.32); }
   .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 6px; }
   .modal-title { font-size: 14px; font-weight: 800; color: var(--accent); }
   .cal-nav { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; }
   .cal-nav select { padding: 5px 6px; font-size: 13px; font-weight: 700; }
   .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
   .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
-  .cal-day {
-    aspect-ratio: 1 / 1; border: 1px solid transparent; border-radius: 8px;
-    background: transparent; color: var(--text); font-size: 13px; font-weight: 600;
-    cursor: pointer; display: flex; align-items: center; justify-content: center;
-  }
+  .cal-day { aspect-ratio: 1 / 1; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; }
   .cal-day:hover { background: var(--accent-soft); }
   .cal-day.selected { background: var(--accent); color: var(--accent-fg); font-weight: 800; }
   .cal-day.empty { pointer-events: none; }
 
   .time-picker-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 12px; }
   .time-col-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-align: center; margin-bottom: 4px; }
-  .time-scroll-list {
-    height: 184px; overflow-y: auto; border: 1px solid var(--border);
-    border-radius: 10px; background: var(--surface-2); padding: 4px;
-    display: flex; flex-direction: column; gap: 3px;
-  }
-  .time-opt {
-    padding: 6px; border-radius: 6px; border: none; background: transparent;
-    color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; text-align: center;
-  }
+  .time-scroll-list { height: 184px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); padding: 4px; display: flex; flex-direction: column; gap: 3px; }
+  .time-opt { padding: 6px; border-radius: 6px; border: none; background: transparent; color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; text-align: center; }
   .time-opt.selected { background: var(--accent); color: var(--accent-fg); font-weight: 800; }
   .modal-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
-  .btn-modal {
-    padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 700;
-    cursor: pointer; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-  }
+  .btn-modal { padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); }
   .btn-modal.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
 
-  .checks-row {
-    grid-column: 1 / -1; display: flex; gap: 12px; flex-wrap: wrap;
-    padding: 4px 0; font-size: 13px;
-  }
+  .checks-row { grid-column: 1 / -1; display: flex; gap: 12px; flex-wrap: wrap; padding: 4px 0; font-size: 13px; }
   .checks-row label { display: flex; align-items: center; gap: 5px; color: var(--text); cursor: pointer; font-weight: 500; }
   .form-btn-row { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 4px; }
-  .btn-submit {
-    flex: 1; background: var(--accent); color: var(--accent-fg); border: none;
-    border-radius: 10px; padding: 11px; font-size: 15px; font-weight: 700; cursor: pointer;
-  }
-  .btn-save {
-    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-    border-radius: 10px; padding: 11px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
-    white-space: nowrap;
-  }
-  .btn-ai {
-    background: var(--accent); color: var(--accent-fg); border: none;
-    border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700;
-    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
-  }
+  .btn-submit { flex: 1; background: var(--accent); color: var(--accent-fg); border: none; border-radius: 10px; padding: 11px; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .btn-save { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .btn-ai { background: var(--accent); color: var(--accent-fg); border: none; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
   .btn-ai:disabled { opacity: 0.6; cursor: wait; }
 
   #captureArea { background: var(--bg); border-radius: 14px; padding: 2px; }
 
-  .profile-banner {
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    background: var(--accent-soft); border: 1px solid var(--accent);
-    border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; flex-wrap: wrap;
-  }
+  .profile-banner { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; flex-wrap: wrap; }
   .profile-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .profile-name { font-size: 16px; font-weight: 800; }
   .badge-myeong { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: var(--accent); color: var(--accent-fg); }
@@ -270,18 +178,25 @@
   .profile-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 
   .rel-bar {
-    display: flex; flex-wrap: wrap; gap: 5px;
-    padding: 7px 9px; margin-bottom: 10px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    padding: 8px 10px; margin-bottom: 10px;
     background: var(--surface-2); border: 1px dashed var(--border);
-    border-radius: 9px; font-size: 11px; min-height: 30px; align-items: center;
+    border-radius: 9px; font-size: 11px;
   }
-  .rel-badge { padding: 2px 7px; border-radius: 6px; font-weight: 700; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
+  .rel-col { display: flex; flex-direction: column; gap: 3px; }
+  .rel-col-title { font-size: 10.5px; font-weight: 800; color: var(--text-muted); border-bottom: 1px solid var(--border); padding-bottom: 2px; margin-bottom: 2px; }
+  .rel-badge {
+    display: block; width: 100%; text-align: center;
+    padding: 2px 6px; border-radius: 5px; font-weight: 700;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent);
+  }
   .rel-badge.samhap { background: rgba(63,111,90,0.14); color: #2D5744; border-color: rgba(63,111,90,0.45); }
   [data-mode="dark"] .rel-badge.samhap { color: #8EBFA9; }
   .rel-badge.amhap { background: rgba(107,83,122,0.14); color: #543E63; border-color: rgba(107,83,122,0.45); }
   [data-mode="dark"] .rel-badge.amhap { color: #C2B0CF; }
   .rel-badge.warn { background: rgba(158,71,71,0.12); color: #8A3A3A; border-color: rgba(158,71,71,0.4); }
   [data-mode="dark"] .rel-badge.warn { color: #D49C9C; border-color: rgba(212,156,156,0.4); }
+  .rel-empty { font-size: 11px; color: var(--text-muted); text-align: center; padding: 2px 0; }
 
   .pillar-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
   .pillar-col { display: flex; flex-direction: column; gap: 5px; }
@@ -305,12 +220,13 @@
   .p-unseong { font-size: 11px; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 2px 2px; font-weight: 700; min-height: 20px; }
   .p-napeum { font-size: 10.5px; border-radius: 6px; padding: 2px 2px; font-weight: 700; min-height: 20px; border: 1px solid; }
 
-  .p-sinsal-box {
-    display: flex; flex-wrap: wrap; justify-content: center; gap: 3px;
-    min-height: 44px; padding-top: 2px; align-content: flex-start;
+  .p-sinsal-list {
+    display: flex; flex-direction: column; gap: 2px;
+    padding-top: 2px; text-align: center;
   }
   .ss-tag {
-    font-size: 9.5px; padding: 1px 4px; border-radius: 4px; line-height: 1.35;
+    display: block; width: 100%; font-size: 9.5px; padding: 1px 2px;
+    border-radius: 3px; line-height: 1.3;
     background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
   }
   .ss-tag.good { background: rgba(63,111,90,0.12); color: #2D5744; border-color: rgba(63,111,90,0.4); font-weight: 700; }
@@ -319,6 +235,7 @@
   [data-mode="dark"] .ss-tag.gm { color: #C2B0CF; }
   .ss-tag.bad { background: rgba(158,71,71,0.10); color: #823636; border-color: rgba(158,71,71,0.35); }
   [data-mode="dark"] .ss-tag.bad { color: #D19999; }
+  .ss-none { font-size: 9px; color: var(--text-muted); line-height: 1.3; }
 
   .jijang-wrap { margin-top: 10px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface-2); }
   .jijang-title { font-size: 11.5px; font-weight: 700; color: var(--text-muted); padding: 5px 10px; border-bottom: 1px solid var(--border); background: var(--surface); }
@@ -336,29 +253,16 @@
   .jj-water { color: var(--el-txt-water); }
   .jj-god { font-size: 10.5px; color: var(--text); font-weight: 600; }
 
-  .gm-summary {
-    margin-top: 8px; font-size: 12px; color: var(--text-muted);
-    background: var(--surface-2); padding: 6px 10px; border-radius: 8px;
-    display: flex; justify-content: space-between; align-items: center;
-  }
-
-  .oheng-bar {
-    display: flex; justify-content: space-around; padding: 10px;
-    background: var(--surface-2); border-radius: 10px; margin-top: 10px;
-    font-size: 13px; font-weight: 700;
-  }
+  .gm-summary { margin-top: 8px; font-size: 12px; color: var(--text-muted); background: var(--surface-2); padding: 6px 10px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .oheng-bar { display: flex; justify-content: space-around; padding: 10px; background: var(--surface-2); border-radius: 10px; margin-top: 10px; font-size: 13px; font-weight: 700; }
   .oheng-item span { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; border: 1px solid rgba(128,128,128,0.4); }
 
-  /* 모바일 기본: 가로 슬라이드 (오른쪽 -> 왼쪽) */
-  .scroll-row {
-    display: flex; flex-direction: row-reverse; overflow-x: auto;
-    gap: 6px; padding-bottom: 6px; min-height: 44px; align-items: stretch;
-  }
+  .scroll-row { display: flex; flex-direction: row-reverse; overflow-x: auto; gap: 6px; padding-bottom: 6px; min-height: 44px; align-items: stretch; }
   .empty-row-msg { width: 100%; text-align: center; font-size: 12px; color: var(--text-muted); padding: 10px 0; }
   .mini-card {
-    width: 78px; min-width: 78px; max-width: 78px;
+    width: 80px; min-width: 80px; max-width: 80px;
     text-align: center; border-radius: 8px;
-    border: 1px solid var(--border); padding: 6px 3px;
+    border: 1px solid var(--border); padding: 6px 4px;
     background: var(--surface-2); flex-shrink: 0;
     display: flex; flex-direction: column; justify-content: flex-start;
     cursor: pointer; user-select: none;
@@ -378,60 +282,46 @@
     background: var(--accent-soft); border-radius: 4px; padding: 1px 2px; margin-top: 2px;
     height: 17px; display: flex; align-items: center; justify-content: center;
   }
-  .mini-sinsal { font-size: 9px; color: var(--text-muted); font-weight: 600; margin-top: 2px; white-space: nowrap; height: 14px; line-height: 14px; }
-  .mini-special { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 2px; margin-top: 2px; height: 44px; overflow: hidden; }
-  .mss-tag { font-size: 8px; padding: 0 3px; border-radius: 3px; line-height: 1.3; background: var(--surface); border: 1px solid var(--border); color: var(--text); }
-  .mss-tag.good { background: rgba(63,111,90,0.14); color: #2D5744; border-color: rgba(63,111,90,0.45); font-weight: 700; }
-  [data-mode="dark"] .mss-tag.good { color: #8EBFA9; }
-  .mss-tag.gm { background: rgba(107,83,122,0.15); color: #543E63; border-color: rgba(107,83,122,0.45); font-weight: 700; }
-  [data-mode="dark"] .mss-tag.gm { color: #C2B0CF; }
-  .mss-tag.bad { background: rgba(158,71,71,0.12); color: #823636; border-color: rgba(158,71,71,0.38); }
-  [data-mode="dark"] .mss-tag.bad { color: #D19999; }
 
-  .mini-rels { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 2px; margin-top: 2px; height: 34px; overflow: hidden; }
-  .mrel-tag { font-size: 8px; font-weight: 700; padding: 0px 3px; border-radius: 3px; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); line-height: 1.3; }
-  .mrel-tag.samhap { background: rgba(63,111,90,0.14); color: #2D5744; border-color: rgba(63,111,90,0.45); }
-  [data-mode="dark"] .mrel-tag.samhap { color: #8EBFA9; }
-  .mrel-tag.warn { background: rgba(158,71,71,0.12); color: #8A3A3A; border-color: rgba(158,71,71,0.4); }
-  [data-mode="dark"] .mrel-tag.warn { color: #D49C9C; border-color: rgba(212,156,156,0.4); }
+  .mc-list {
+    margin-top: 3px; padding-top: 3px;
+    border-top: 1px dashed var(--border);
+    display: flex; flex-direction: column; gap: 2px; align-items: stretch;
+  }
+  .mc-tag {
+    display: block; width: 100%; font-size: 8.5px; font-weight: 700;
+    padding: 0 2px; border-radius: 3px; line-height: 1.35;
+    background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .mc-tag.hap { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  .mc-tag.samhap { background: rgba(63,111,90,0.14); color: #2D5744; border-color: rgba(63,111,90,0.45); }
+  [data-mode="dark"] .mc-tag.samhap { color: #8EBFA9; }
+  .mc-tag.warn { background: rgba(158,71,71,0.12); color: #8A3A3A; border-color: rgba(158,71,71,0.4); }
+  [data-mode="dark"] .mc-tag.warn { color: #D49C9C; border-color: rgba(212,156,156,0.4); }
+  .mc-tag.bad { background: rgba(158,71,71,0.12); color: #823636; border-color: rgba(158,71,71,0.38); }
+  [data-mode="dark"] .mc-tag.bad { color: #D19999; }
+  .mc-tag.good { background: rgba(63,111,90,0.14); color: #2D5744; border-color: rgba(63,111,90,0.45); }
+  [data-mode="dark"] .mc-tag.good { color: #8EBFA9; }
+  .mc-tag.gm { background: rgba(107,83,122,0.15); color: #543E63; border-color: rgba(107,83,122,0.45); }
+  [data-mode="dark"] .mc-tag.gm { color: #C2B0CF; }
 
-  .now-slot { height: 18px; display: flex; align-items: center; justify-content: center; margin-top: auto; padding-top: 2px; }
+  .now-slot { height: 18px; display: flex; align-items: center; justify-content: center; margin-top: auto; padding-top: 3px; }
   .now-badge { display: inline-block; font-size: 9px; font-weight: 800; background: var(--accent); color: var(--accent-fg); padding: 1px 5px; border-radius: 99px; }
 
-  /* ================= 아이패드·태블릿·폴더블 펼친 화면 (768px 이상): 전체 펼침 보기 ================= */
   @media (min-width: 768px) {
-    .app-container {
-      max-width: 1180px;
-      padding: 18px 22px;
-    }
-    .form-grid {
-      grid-template-columns: 1fr 1fr 1.2fr 1fr;
-    }
+    .app-container { max-width: 1180px; padding: 18px 22px; }
+    .form-grid { grid-template-columns: 1fr 1fr 1.2fr 1fr; }
     .scroll-row {
-      display: grid;
-      grid-template-columns: repeat(10, minmax(0, 1fr));
-      direction: rtl; /* 우 -> 좌 흐름 유지 */
-      overflow-x: visible;
-      gap: 6px;
+      display: grid; grid-template-columns: repeat(10, minmax(0, 1fr));
+      direction: rtl; overflow-x: visible; gap: 6px;
     }
-    .wolun-row-grid {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-    }
-    .mini-card {
-      direction: ltr;
-      width: 100%;
-      min-width: 0;
-      max-width: none;
-    }
-    .empty-row-msg {
-      direction: ltr;
-      grid-column: 1 / -1;
-    }
+    .wolun-row-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .mini-card { direction: ltr; width: 100%; min-width: 0; max-width: none; }
+    .empty-row-msg { direction: ltr; grid-column: 1 / -1; }
   }
   @media (min-width: 1060px) {
-    .wolun-row-grid {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-    }
+    .wolun-row-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
   }
 
   .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
@@ -564,7 +454,14 @@
         <span style="font-size:11px; color:var(--text-muted);" id="outAdjustNote">대기 중</span>
       </div>
       <div class="rel-bar" id="relBar">
-        <span style="color:var(--text-muted);">천간합·육합·삼합·암합·충·형·파·원진: 대기 중</span>
+        <div class="rel-col">
+          <div class="rel-col-title">합 (천간·육·삼·암)</div>
+          <div class="rel-empty">-</div>
+        </div>
+        <div class="rel-col">
+          <div class="rel-col-title">형·충·파·해·원진</div>
+          <div class="rel-empty">-</div>
+        </div>
       </div>
       <div class="pillar-grid" id="pillarGrid"></div>
 
@@ -581,7 +478,7 @@
     </div>
 
     <div class="card">
-      <div class="card-title"><span>대운 (大運)</span><span style="font-size:11px; color:var(--text-muted);">대운 선택 시 세운 연동 ←</span></div>
+      <div class="card-title"><span>대운 (大運)</span><span style="font-size:11px; color:var(--text-muted);">12신살 → 합 → 형충파원진 → 특수신살 → 길신</span></div>
       <div class="scroll-row" id="daeunRow"><div class="empty-row-msg">미상</div></div>
     </div>
 
@@ -735,70 +632,106 @@ function get12SinsalName(baseJ, targetJ) {
   return SINSAL_12_NAMES[idx];
 }
 
-function getSpecialSinsal(targetG, targetJ, dayG, dayJ, monthJ, gmPair, isDayPillar=false) {
-  const list = [];
-  const add = (t, cls='') => { if (!list.some(x => x.t === t)) list.push({ t, cls }); };
+// 고신·과숙 (년지 방합 기준)
+function getGoshinGwasuk(yearJ) {
+  if ([11, 0, 1].includes(yearJ)) return { goshin: 2, gwasuk: 10 }; // 해자축 -> 인(고신), 술(과숙)
+  if ([2, 3, 4].includes(yearJ))  return { goshin: 5, gwasuk: 1 };  // 인묘진 -> 사(고신), 축(과숙)
+  if ([5, 6, 7].includes(yearJ))  return { goshin: 8, gwasuk: 4 };  // 사오미 -> 신(고신), 진(과숙)
+  return { goshin: 11, gwasuk: 7 };                                 // 신유술 -> 해(고신), 미(과숙)
+}
 
-  if (gmPair.includes(targetJ)) add('공망', 'gm');
+function getCategorizedSinsal(targetG, targetJ, dayG, dayJ, yearJ, monthJ, gmPair, isDayPillar=false, include12=true, natJSet=null) {
+  const s12 = [];
+  const special = [];
+  const good = [];
+  const add = (arr, t, cls='') => { if (!arr.some(x => x.t === t)) arr.push({ t, cls }); };
 
+  // 1) 12신살
+  if (include12) {
+    const s12y = get12SinsalName(yearJ, targetJ);
+    const s12d = get12SinsalName(dayJ, targetJ);
+    add(s12, s12y, ['년살','역마살','화개살','장성살','반안살'].includes(s12y) ? '' : 'bad');
+    if (s12d !== s12y) add(s12, s12d, ['년살','역마살','화개살','장성살','반안살'].includes(s12d) ? '' : 'bad');
+  } else {
+    const s12d = get12SinsalName(dayJ, targetJ);
+    add(s12, s12d, ['년살','역마살','화개살','장성살','반안살'].includes(s12d) ? '' : 'bad');
+  }
+
+  // 2) 특수신살 (공망 · 천라지망 · 고신·과숙 · 양인 · 비인 등)
+  if (gmPair.includes(targetJ)) add(special, '공망', 'gm');
+
+  // 천라(술·해: 10,11) / 지망(진·사: 4,5)
+  if (natJSet) {
+    if ((targetJ === 10 && natJSet.has(11)) || (targetJ === 11 && natJSet.has(10))) add(special, '천라살', 'bad');
+    if ((targetJ === 4 && natJSet.has(5)) || (targetJ === 5 && natJSet.has(4))) add(special, '지망살', 'bad');
+  }
+
+  // 고신 · 과숙
+  const gg = getGoshinGwasuk(yearJ);
+  if (targetJ === gg.goshin) add(special, '고신살', 'bad');
+  if (targetJ === gg.gwasuk) add(special, '과숙살', 'bad');
+
+  const yangin = { 0:3, 2:6, 4:6, 6:9, 8:0 };
+  if (yangin[dayG] === targetJ) add(special, '양인살', 'bad');
+  const biin = { 0:9, 1:8, 2:0, 3:11, 4:0, 5:11, 6:3, 7:2, 8:6, 9:5 };
+  if (biin[dayG] === targetJ) add(special, '비인살', 'bad');
+  if ([6,6,2,7,4,4,10,9,0,8][dayG] === targetJ) add(special, '홍염살', '');
+  if ([[0,4],[1,7],[4,10],[2,10],[8,10],[3,1],[9,1]].some(x => x[0]===targetG && x[1]===targetJ)) add(special, '백호대살', 'bad');
+  if ([[4,10],[6,4],[6,10],[8,4]].some(x => x[0]===targetG && x[1]===targetJ)) add(special, '괴강살', 'bad');
+  if (isDayPillar && [[1,5],[3,5],[7,11],[4,8],[0,2]].some(x => x[0]===dayG && x[1]===dayJ)) add(special, '고란살', 'bad');
+  if ([0,7].includes(targetG) || [3,6,8].includes(targetJ)) add(special, '현침살', '');
+  if ({ 0:9, 9:0, 1:6, 6:1, 2:7, 7:2, 3:8, 8:3, 4:11, 11:4, 5:10, 10:5 }[dayJ] === targetJ) add(special, '귀문관살', 'bad');
+
+  // 3) 길신 · 귀인 (기존 + 천의성 · 복성귀인 · 국인귀인 · 일덕귀인)
   const cheondeokGan = { 2:3, 3:8, 4:7, 5:8, 6:1, 7:0, 8:9, 9:2, 10:1, 11:0, 0:5, 1:6 };
   const cheondeokJi  = { 3:8, 6:11, 9:2, 0:5 };
-  if (cheondeokGan[monthJ] === targetG || cheondeokJi[monthJ] === targetJ) add('천덕귀인', 'good');
+  if (cheondeokGan[monthJ] === targetG || cheondeokJi[monthJ] === targetJ) add(good, '천덕귀인', 'good');
 
   let woldeokG = -1;
   if ([2,6,10].includes(monthJ)) woldeokG = 2;
   else if ([8,0,4].includes(monthJ)) woldeokG = 8;
   else if ([11,3,7].includes(monthJ)) woldeokG = 0;
   else if ([5,9,1].includes(monthJ)) woldeokG = 6;
-  if (targetG === woldeokG) add('월덕귀인', 'good');
+  if (targetG === woldeokG) add(good, '월덕귀인', 'good');
 
   const cheoneul = { 0:[1,7], 4:[1,7], 6:[1,7], 1:[0,8], 5:[0,8], 2:[11,9], 3:[11,9], 7:[2,6], 8:[5,3], 9:[5,3] };
-  if (cheoneul[dayG]?.includes(targetJ)) add('천을귀인', 'good');
+  if (cheoneul[dayG]?.includes(targetJ)) add(good, '천을귀인', 'good');
 
   const taegeuk = { 0:[0,6], 1:[0,6], 2:[3,9], 3:[3,9], 4:[1,4,7,10], 5:[1,4,7,10], 6:[2,11], 7:[2,11], 8:[5,8], 9:[5,8] };
-  if (taegeuk[dayG]?.includes(targetJ)) add('태극귀인', 'good');
+  if (taegeuk[dayG]?.includes(targetJ)) add(good, '태극귀인', 'good');
 
-  if ([5,6,8,9,8,9,11,0,2,3][dayG] === targetJ) add('문창귀인', 'good');
-  if ([11,6,2,9,2,9,5,0,8,3][dayG] === targetJ) add('학당귀인', 'good');
+  if ([5,6,8,9,8,9,11,0,2,3][dayG] === targetJ) add(good, '문창귀인', 'good');
+  if ([11,6,2,9,2,9,5,0,8,3][dayG] === targetJ) add(good, '학당귀인', 'good');
 
   const geonrok = [2,3,5,6,5,6,8,9,11,0];
-  if (geonrok[dayG] === targetJ) add('건록', 'good');
-  if ([11,10,8,7,8,7,5,4,2,1][dayG] === targetJ) add('암록', 'good');
-  if ([4,5,7,8,7,8,10,11,1,2][dayG] === targetJ) add('금여록', 'good');
+  if (geonrok[dayG] === targetJ) add(good, '건록', 'good');
+  if ([11,10,8,7,8,7,5,4,2,1][dayG] === targetJ) add(good, '암록', 'good');
+  if ([4,5,7,8,7,8,10,11,1,2][dayG] === targetJ) add(good, '금여록', 'good');
   const rokJ = geonrok[dayG];
-  if (targetJ === (rokJ + 1) % 12 || targetJ === (rokJ + 11) % 12) add('협록', 'good');
+  if (targetJ === (rokJ + 1) % 12 || targetJ === (rokJ + 11) % 12) add(good, '협록', 'good');
 
-  const yangin = { 0:3, 2:6, 4:6, 6:9, 8:0 };
-  if (yangin[dayG] === targetJ) add('양인살', 'bad');
-  const biin = { 0:9, 1:8, 2:0, 3:11, 4:0, 5:11, 6:3, 7:2, 8:6, 9:5 };
-  if (biin[dayG] === targetJ) add('비인살', 'bad');
+  // 천의성 (월지 바로 앞 지지)
+  if (targetJ === (monthJ + 11) % 12) add(good, '천의성', 'good');
 
-  if ([6,6,2,7,4,4,10,9,0,8][dayG] === targetJ) add('홍염살', '');
-  if ([[0,4],[1,7],[4,10],[2,10],[8,10],[3,1],[9,1]].some(x => x[0]===targetG && x[1]===targetJ)) add('백호대살', 'bad');
-  if ([[4,10],[6,4],[6,10],[8,4]].some(x => x[0]===targetG && x[1]===targetJ)) add('괴강살', 'bad');
-  if (isDayPillar && [[1,5],[3,5],[7,11],[4,8],[0,2]].some(x => x[0]===dayG && x[1]===dayJ)) add('고란살', 'bad');
-  if ([0,7].includes(targetG) || [3,6,8].includes(targetJ)) add('현침살', '');
-  if ({ 0:9, 9:0, 1:6, 6:1, 2:7, 7:2, 3:8, 8:3, 4:11, 11:4, 5:10, 10:5 }[dayJ] === targetJ) add('귀문관살', 'bad');
+  // 복성귀인 (일간 기준)
+  const bokseong = { 0:[2,0], 1:[3,1], 2:[2,0], 3:[11,9], 4:[8], 5:[7], 6:[6], 7:[5], 8:[4], 9:[3] };
+  if (bokseong[dayG]?.includes(targetJ)) add(good, '복성귀인', 'good');
 
-  return list;
+  // 국인귀인 (일간 기준)
+  const gukin = [10, 11, 1, 2, 1, 2, 4, 5, 7, 8];
+  if (gukin[dayG] === targetJ) add(good, '국인귀인', 'good');
+
+  // 일덕귀인 (갑인·병진·무진·경진·임술 일주)
+  if (isDayPillar && [[0,2],[2,4],[4,4],[6,4],[8,10]].some(x => x[0]===dayG && x[1]===dayJ)) add(good, '일덕귀인', 'good');
+
+  return { s12, special, good };
 }
 
-function getAllSinsalForPillar(targetG, targetJ, dayG, dayJ, yearJ, monthJ, gmPair, isDayPillar) {
-  const list = [];
-  const add = (t, cls='') => { if (!list.some(x => x.t === t)) list.push({ t, cls }); };
-
-  const s12y = get12SinsalName(yearJ, targetJ);
-  const s12d = get12SinsalName(dayJ, targetJ);
-  add(s12y, ['년살','역마살','화개살','장성살','반안살'].includes(s12y) ? '' : 'bad');
-  if (s12d !== s12y) add(s12d, ['년살','역마살','화개살','장성살','반안살'].includes(s12d) ? '' : 'bad');
-
-  getSpecialSinsal(targetG, targetJ, dayG, dayJ, monthJ, gmPair, isDayPillar).forEach(x => add(x.t, x.cls));
-  return list;
-}
-
-function getRelations(pillars) {
+function getRelationsGrouped(pillars) {
   const valid = pillars.filter(p => p.p !== null);
-  const res = [];
+  const hap = [];
+  const warn = [];
+  const add = (arr, t, cls='') => { if (!arr.some(x => x.t === t)) arr.push({ t, cls }); };
   const pairMatch = (a, b, arr) => arr.some(x => (x[0]===a && x[1]===b) || (x[0]===b && x[1]===a));
   const jSet = new Set(valid.map(v => v.p.j));
 
@@ -810,9 +743,9 @@ function getRelations(pillars) {
   ];
   samhap.forEach(s => {
     const matched = s.j.filter(x => jSet.has(x));
-    if (matched.length === 3) res.push({ t:`[삼합] ${s.name}`, cls:'samhap' });
+    if (matched.length === 3) add(hap, `[삼합] ${s.name}`, 'samhap');
     else if (matched.length === 2 && matched.includes(s.j[1])) {
-      res.push({ t:`[반합] ${JI_KR[matched[0]]}${JI_KR[matched[1]]} 삼합`, cls:'samhap' });
+      add(hap, `[반합] ${JI_KR[matched[0]]}${JI_KR[matched[1]]} 삼합`, 'samhap');
     }
   });
 
@@ -829,30 +762,29 @@ function getRelations(pillars) {
   for (let i = 0; i < valid.length; i++) {
     for (let j = i + 1; j < valid.length; j++) {
       const a = valid[i].p, b = valid[j].p;
-      ganHap.forEach(x => { if ((a.g===x[0]&&b.g===x[1])||(a.g===x[1]&&b.g===x[0])) res.push({ t:`[천간합] ${x[2]}`, cls:'' }); });
-      ganChung.forEach(x => { if ((a.g===x[0]&&b.g===x[1])||(a.g===x[1]&&b.g===x[0])) res.push({ t:`[충] ${x[2]}`, cls:'warn' }); });
+      ganHap.forEach(x => { if ((a.g===x[0]&&b.g===x[1])||(a.g===x[1]&&b.g===x[0])) add(hap, `[천간합] ${x[2]}`, ''); });
+      jiYukhap.forEach(x => { if (pairMatch(a.j,b.j,[[x[0],x[1]]])) add(hap, `[육합] ${x[2]}합`, ''); });
+      jiAmhap.forEach(x => { if (pairMatch(a.j,b.j,[[x[0],x[1]]])) add(hap, `[암합] ${x[2]}암합`, 'amhap'); });
 
-      jiYukhap.forEach(x => { if (pairMatch(a.j,b.j,[[x[0],x[1]]])) res.push({ t:`[육합] ${x[2]}합`, cls:'' }); });
-      jiAmhap.forEach(x => { if (pairMatch(a.j,b.j,[[x[0],x[1]]])) res.push({ t:`[암합] ${x[2]}암합`, cls:'amhap' }); });
-      jiChung.forEach(x => { if (pairMatch(a.j,b.j,[[x[0],x[1]]])) res.push({ t:`[충] ${x[2]}`, cls:'warn' }); });
-      jiHyeong.forEach(x => { if (pairMatch(a.j,b.j,[[x[0],x[1]]])) res.push({ t:`[형] ${x[2]}`, cls:'warn' }); });
-      jiPa.forEach(x => { if (pairMatch(a.j,b.j,[[x[0],x[1]]])) res.push({ t:`[파] ${x[2]}`, cls:'warn' }); });
-      jiHae.forEach(x => { if (pairMatch(a.j,b.j,[[x[0],x[1]]])) res.push({ t:`[해] ${x[2]}`, cls:'warn' }); });
-      jiWonjin.forEach(x => { if (pairMatch(a.j,b.j,[[x[0],x[1]]])) res.push({ t:`[원진] ${x[2]}`, cls:'warn' }); });
+      ganChung.forEach(x => { if ((a.g===x[0]&&b.g===x[1])||(a.g===x[1]&&b.g===x[0])) add(warn, `[충] ${x[2]}`, 'warn'); });
+      jiChung.forEach(x => { if (pairMatch(a.j,b.j,[[x[0],x[1]]])) add(warn, `[충] ${x[2]}`, 'warn'); });
+      jiHyeong.forEach(x => { if (pairMatch(a.j,b.j,[[x[0],x[1]]])) add(warn, `[형] ${x[2]}`, 'warn'); });
+      jiPa.forEach(x => { if (pairMatch(a.j,b.j,[[x[0],x[1]]])) add(warn, `[파] ${x[2]}`, 'warn'); });
+      jiHae.forEach(x => { if (pairMatch(a.j,b.j,[[x[0],x[1]]])) add(warn, `[해] ${x[2]}`, 'warn'); });
+      jiWonjin.forEach(x => { if (pairMatch(a.j,b.j,[[x[0],x[1]]])) add(warn, `[원진] ${x[2]}`, 'warn'); });
     }
   }
-  const seen = new Set();
-  return res.filter(r => { if (seen.has(r.t)) return false; seen.add(r.t); return true; });
+  return { hap, warn };
 }
 
-// 대운·세운·월운과 원국 간 관계 (삼합·반합 추가 포함)
-function getLuckRelations(luckG, luckJ) {
+function getLuckRelationsGrouped(luckG, luckJ) {
   const s = currentSaju;
   const targets = [s.yearP, s.monthP, s.dayP];
   if (s.hourP) targets.push(s.hourP);
 
-  const tags = [];
-  const add = (t, cls='') => { if (!tags.some(x => x.t === t)) tags.push({ t, cls }); };
+  const hap = [];
+  const warn = [];
+  const add = (arr, t, cls='') => { if (!arr.some(x => x.t === t)) arr.push({ t, cls }); };
 
   const natSet = new Set(targets.map(p => p.j));
   const combined = new Set([...natSet, luckJ]);
@@ -866,8 +798,8 @@ function getLuckRelations(luckG, luckJ) {
     if (!sg.j.includes(luckJ)) return;
     const natCount = sg.j.filter(x => natSet.has(x)).length;
     const combMatch = sg.j.filter(x => combined.has(x));
-    if (combMatch.length === 3 && natCount < 3) add(sg.name, 'samhap');
-    else if (combMatch.length === 2 && natCount === 1 && combMatch.includes(sg.j[1])) add('반합', 'samhap');
+    if (combMatch.length === 3 && natCount < 3) add(hap, sg.name, 'samhap');
+    else if (combMatch.length === 2 && natCount === 1 && combMatch.includes(sg.j[1])) add(hap, '반합', 'samhap');
   });
 
   const ganHap = [[0,5],[1,6],[2,7],[3,8],[4,9]];
@@ -883,28 +815,26 @@ function getLuckRelations(luckG, luckJ) {
   const hasPair = (a, b, arr) => arr.some(x => (x[0]===a && x[1]===b) || (x[0]===b && x[1]===a));
 
   targets.forEach(p => {
-    if (hasPair(luckG, p.g, ganHap)) add('천간합', '');
-    if (hasPair(luckG, p.g, ganChung)) add('천간충', 'warn');
-    if (hasPair(luckJ, p.j, jiYukhap)) add('육합', '');
-    if (hasPair(luckJ, p.j, jiAmhap)) add('암합', '');
-    if (hasPair(luckJ, p.j, jiChung)) add('충', 'warn');
-    if (hasPair(luckJ, p.j, jiHyeong)) add('형', 'warn');
-    if (hasPair(luckJ, p.j, jiPa)) add('파', 'warn');
-    if (hasPair(luckJ, p.j, jiHae)) add('해', 'warn');
-    if (hasPair(luckJ, p.j, jiWonjin)) add('원진', 'warn');
+    if (hasPair(luckG, p.g, ganHap)) add(hap, '천간합', 'hap');
+    if (hasPair(luckJ, p.j, jiYukhap)) add(hap, '육합', 'hap');
+    if (hasPair(luckJ, p.j, jiAmhap)) add(hap, '암합', 'hap');
+
+    if (hasPair(luckG, p.g, ganChung)) add(warn, '천간충', 'warn');
+    if (hasPair(luckJ, p.j, jiChung)) add(warn, '충', 'warn');
+    if (hasPair(luckJ, p.j, jiHyeong)) add(warn, '형', 'warn');
+    if (hasPair(luckJ, p.j, jiPa)) add(warn, '파', 'warn');
+    if (hasPair(luckJ, p.j, jiHae)) add(warn, '해', 'warn');
+    if (hasPair(luckJ, p.j, jiWonjin)) add(warn, '원진', 'warn');
   });
 
-  return tags;
+  return { hap, warn };
 }
 
-// 대운수 계산 (순행: 다음 절입일까지 일수 / 역행: 이전 절입일까지 일수 ÷ 3)
 function calcDaeunNumber(y, m, d, isForward) {
   const birthMs = Date.UTC(y, m - 1, d);
   const candidates = [];
   for (let dy = -1; dy <= 1; dy++) {
-    for (let mm = 0; mm < 12; mm++) {
-      candidates.push(Date.UTC(y + dy, mm, JEOL_DAYS[mm]));
-    }
+    for (let mm = 0; mm < 12; mm++) candidates.push(Date.UTC(y + dy, mm, JEOL_DAYS[mm]));
   }
   candidates.sort((a, b) => a - b);
   let diffDays = 0;
@@ -916,11 +846,9 @@ function calcDaeunNumber(y, m, d, isForward) {
     const prev = prevList[prevList.length - 1] || birthMs - 15 * 86400000;
     diffDays = (birthMs - prev) / 86400000;
   }
-  const num = Math.round(diffDays / 3);
-  return Math.max(1, Math.min(10, num));
+  return Math.max(1, Math.min(10, Math.round(diffDays / 3)));
 }
 
-/* ================= 명식 저장 / 불러오기 / 삭제 (localStorage) ================= */
 function getSavedProfiles() {
   try { return JSON.parse(localStorage.getItem('saju_saved_profiles') || '[]'); }
   catch (e) { return []; }
@@ -928,11 +856,7 @@ function getSavedProfiles() {
 function renderSavedBar() {
   const list = getSavedProfiles();
   const bar = document.getElementById('savedBar');
-  if (!list.length) {
-    bar.style.display = 'none';
-    bar.innerHTML = '';
-    return;
-  }
+  if (!list.length) { bar.style.display = 'none'; bar.innerHTML = ''; return; }
   bar.style.display = 'flex';
   bar.innerHTML = `<span style="font-size:11px; color:var(--text-muted); font-weight:700;">저장된 명식:</span>` +
     list.map((p, idx) => `
@@ -946,12 +870,9 @@ function saveCurrentProfile() {
   const date = document.getElementById('inDate').value;
   if (!date) return alert('먼저 생년월일을 선택해 주세요.');
   const profile = {
-    name,
-    gender: document.getElementById('inGender').value,
-    calType: getCalType(),
-    isLeap: document.getElementById('chkLeap').checked,
-    date,
-    time: document.getElementById('inTime').value,
+    name, gender: document.getElementById('inGender').value,
+    calType: getCalType(), isLeap: document.getElementById('chkLeap').checked,
+    date, time: document.getElementById('inTime').value,
     isUnknown: document.getElementById('chkUnknown').checked,
     useSolar: document.getElementById('chkSolar').checked,
     useSummer: document.getElementById('chkSummer').checked,
@@ -997,10 +918,7 @@ function deleteSavedProfile(idx) {
   renderSavedBar();
 }
 
-/* ================= 양력/음력 선택 처리 & 커스텀 날짜/시간 모달 ================= */
-function getCalType() {
-  return document.querySelector('input[name="calType"]:checked')?.value || 'solar';
-}
+function getCalType() { return document.querySelector('input[name="calType"]:checked')?.value || 'solar'; }
 function onCalTypeChange() {
   const isLunar = getCalType() === 'lunar';
   document.getElementById('leapWrap').style.display = isLunar ? 'inline-flex' : 'none';
@@ -1217,7 +1135,15 @@ let selectedSeunYear = null;
 
 function renderEmptyState() {
   const labels = ['시주', '일주', '월주', '년주'];
-  document.getElementById('relBar').innerHTML = `<span style="color:var(--text-muted);">천간합·육합·삼합·암합·충·형·파·원진: 대기 중</span>`;
+  document.getElementById('relBar').innerHTML = `
+    <div class="rel-col">
+      <div class="rel-col-title">합 (천간·육·삼·암)</div>
+      <div class="rel-empty">-</div>
+    </div>
+    <div class="rel-col">
+      <div class="rel-col-title">형·충·파·해·원진</div>
+      <div class="rel-empty">-</div>
+    </div>`;
   document.getElementById('pillarGrid').innerHTML = labels.map(l => `
     <div class="pillar-col">
       <div class="p-label">${l}</div>
@@ -1227,7 +1153,7 @@ function renderEmptyState() {
       <div class="p-detail">-</div>
       <div class="p-unseong">-</div>
       <div class="p-napeum" style="border-color:var(--border); color:var(--text-muted);">-</div>
-      <div class="p-sinsal-box"><span class="ss-tag">-</span></div>
+      <div class="p-sinsal-list"><span class="ss-none">-</span></div>
     </div>`).join('');
   document.getElementById('jijangTable').innerHTML = `
     <thead><tr><th>시지</th><th>일지</th><th>월지</th><th>년지</th></tr></thead>
@@ -1266,13 +1192,17 @@ function buildMiniCardHtml(topLabel, g, j, isSelected, isCurrent, onClickAttr) {
   const gGod = getTenGod(s.dayP.g, GAN_EL[g], GAN_YY[g]);
   const jGod = getTenGod(s.dayP.g, JI_EL[j], JI_YY[j]);
   const unseong = get12Unseong(s.dayP.g, j);
-  const sinsal = get12SinsalName(s.dayP.j, j);
 
-  const specials = getSpecialSinsal(g, j, s.dayP.g, s.dayP.j, s.monthP.j, s.gmPair, false);
-  const spHtml = specials.length ? specials.map(x => `<span class="mss-tag ${x.cls}">${x.t}</span>`).join('') : '';
+  const ss = getCategorizedSinsal(g, j, s.dayP.g, s.dayP.j, s.yearP.j, s.monthP.j, s.gmPair, false, false, s.natJSet);
+  const rels = getLuckRelationsGrouped(g, j);
 
-  const relTags = getLuckRelations(g, j);
-  const relHtml = relTags.length ? relTags.map(r => `<span class="mrel-tag ${r.cls}">${r.t}</span>`).join('') : '';
+  const items = [
+    ...ss.s12.map(x => `<span class="mc-tag ${x.cls}">${x.t}</span>`),
+    ...rels.hap.map(r => `<span class="mc-tag ${r.cls}">${r.t}</span>`),
+    ...rels.warn.map(r => `<span class="mc-tag warn">${r.t}</span>`),
+    ...ss.special.map(x => `<span class="mc-tag ${x.cls}">${x.t}</span>`),
+    ...ss.good.map(x => `<span class="mc-tag good">${x.t}</span>`)
+  ];
 
   return `
     <div class="mini-card ${isSelected ? 'active' : ''}" ${onClickAttr ? `onclick="${onClickAttr}"` : ''}>
@@ -1282,9 +1212,7 @@ function buildMiniCardHtml(topLabel, g, j, isSelected, isCurrent, onClickAttr) {
       <div class="mini-hj el-${JI_EL[j]}">${JI[j]}</div>
       <div class="mini-god">${jGod}</div>
       <div class="mini-unseong">${unseong}</div>
-      <div class="mini-sinsal">${sinsal}</div>
-      <div class="mini-special">${spHtml}</div>
-      <div class="mini-rels">${relHtml}</div>
+      <div class="mc-list">${items.join('')}</div>
       <div class="now-slot">${isCurrent ? '<span class="now-badge">현재</span>' : ''}</div>
     </div>`;
 }
@@ -1435,11 +1363,24 @@ function calculateSaju() {
     { label: '월주', p: { g:monthG, j:monthJ } },
     { label: '년주', p: { g:yearG, j:yearJ } }
   ];
+  const natJSet = new Set(cols.filter(c => c.p !== null).map(c => c.p.j));
 
-  const rels = getRelations(cols);
-  document.getElementById('relBar').innerHTML = rels.length
-    ? rels.map(r => `<span class="rel-badge ${r.cls}">${r.t}</span>`).join('')
-    : `<span style="color:var(--text-muted);">원국 내 뚜렷한 합·충·형·파·원진 없음</span>`;
+  const relsGrouped = getRelationsGrouped(cols);
+  const hapHtml = relsGrouped.hap.length
+    ? relsGrouped.hap.map(r => `<span class="rel-badge ${r.cls}">${r.t}</span>`).join('')
+    : `<div class="rel-empty">없음</div>`;
+  const warnHtml = relsGrouped.warn.length
+    ? relsGrouped.warn.map(r => `<span class="rel-badge warn">${r.t}</span>`).join('')
+    : `<div class="rel-empty">없음</div>`;
+  document.getElementById('relBar').innerHTML = `
+    <div class="rel-col">
+      <div class="rel-col-title">합 (천간·육·삼·암)</div>
+      ${hapHtml}
+    </div>
+    <div class="rel-col">
+      <div class="rel-col-title">형·충·파·해·원진</div>
+      ${warnHtml}
+    </div>`;
 
   let gridHtml = '';
   cols.forEach(c => {
@@ -1453,7 +1394,7 @@ function calculateSaju() {
           <div class="p-detail">3주 6자</div>
           <div class="p-unseong">-</div>
           <div class="p-napeum" style="border-color:var(--border); color:var(--text-muted);">-</div>
-          <div class="p-sinsal-box"><span class="ss-tag">-</span></div>
+          <div class="p-sinsal-list"><span class="ss-none">-</span></div>
         </div>`;
     } else {
       const gEl = GAN_EL[c.p.g], jEl = JI_EL[c.p.j];
@@ -1463,8 +1404,13 @@ function calculateSaju() {
       const unseong = get12Unseong(dayP.g, c.p.j);
       const napeum = getNapeum(c.p.g, c.p.j);
       const npEl = getNapeumElement(napeum);
-      const ss = getAllSinsalForPillar(c.p.g, c.p.j, dayP.g, dayP.j, yearJ, monthJ, gmPair, !!c.isDay);
-      const ssHtml = ss.length ? ss.map(x => `<span class="ss-tag ${x.cls}">${x.t}</span>`).join('') : `<span class="ss-tag">-</span>`;
+
+      const ss = getCategorizedSinsal(c.p.g, c.p.j, dayP.g, dayP.j, yearJ, monthJ, gmPair, !!c.isDay, true, natJSet);
+      const allSs = [...ss.s12, ...ss.special, ...ss.good];
+      const ssListHtml = allSs.length
+        ? allSs.map(x => `<span class="ss-tag ${x.cls}">${x.t}</span>`).join('')
+        : `<span class="ss-none">-</span>`;
+
       gridHtml += `
         <div class="pillar-col">
           <div class="p-label">${c.label} (${GAN_KR[c.p.g]}${JI_KR[c.p.j]})</div>
@@ -1474,7 +1420,7 @@ function calculateSaju() {
           <div class="p-detail">${jGod}</div>
           <div class="p-unseong">${unseong}</div>
           <div class="p-napeum el-${npEl}">${napeum}</div>
-          <div class="p-sinsal-box">${ssHtml}</div>
+          <div class="p-sinsal-list">${ssListHtml}</div>
         </div>`;
     }
   });
@@ -1483,7 +1429,8 @@ function calculateSaju() {
     name, gender: gender === 'M' ? '남자' : '여자', myeongText, korAge, nowYear, nowMonth,
     y, m, d, hh, mm, adjH, adjM, isUnknown, useSolar, useSummer, useYaja, lunarStr,
     yearP: { g:yearG, j:yearJ }, monthP: { g:monthG, j:monthJ }, dayP, hourP,
-    isForward, daeunNum, counts, gmPair, gmText, rels: rels.map(r => r.t)
+    isForward, daeunNum, counts, gmPair, gmText, natJSet,
+    rels: [...relsGrouped.hap.map(r => r.t), ...relsGrouped.warn.map(r => r.t)]
   };
   aiReportData = null;
 
@@ -1558,7 +1505,7 @@ ${buildSajuSummaryText()}
 반드시 아래 JSON 형식으로만 응답하세요(한국어, 핵심 위주, 각 항목 3~5문장):
 {
   "wonkuk": "일간 강약, 오행 균형, 납음오행, 12운성 흐름 및 핵심 조언",
-  "sinsal": "해당 원국에서 확인되는 주요 신살·귀인(천덕·월덕·비인·협록·재살 등)과 현실적 활용법",
+  "sinsal": "해당 원국에서 확인되는 주요 신살·귀인(천라지망·고신·과숙·천의성·복성·국인·일덕 등)과 현실적 활용법",
   "lifecycle": "대운 흐름(초년·중년·말년)과 전략 포인트",
   "year2026": "2026년 병오년 흐름 및 조언",
   "year2027": "2027년 정미년 흐름 및 조언",
