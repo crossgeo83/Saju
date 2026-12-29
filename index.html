@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>정통 만세력 & AI 사주풀이</title>
+<title>정통 만세력 & 궁합 풀이</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/korean-lunar-calendar@0.3.6/dist/korean-lunar-calendar.min.js"></script>
 <style>
@@ -72,11 +72,25 @@
   header {
     display: flex; justify-content: space-between; align-items: center;
     background: var(--surface); border: 1px solid var(--border);
-    border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
+    border-radius: 14px; padding: 12px 14px; margin-bottom: 10px;
     flex-wrap: wrap; gap: 8px;
   }
   .brand { font-size: 16px; font-weight: 800; color: var(--accent); display: flex; align-items: center; gap: 6px; }
   .controls { display: flex; align-items: center; gap: 6px; position: relative; flex-wrap: wrap; }
+
+  /* 상단 모드 전환 스위치 */
+  .mode-switch {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 5px; margin-bottom: 12px;
+  }
+  .mode-tab {
+    padding: 9px 10px; border-radius: 9px; border: none;
+    background: transparent; color: var(--text-muted);
+    font-size: 13.5px; font-weight: 700; cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .mode-tab.active { background: var(--accent); color: var(--accent-fg); }
 
   .theme-picker-wrap { position: relative; }
   .theme-trigger {
@@ -123,7 +137,6 @@
   .form-group { display: flex; flex-direction: column; gap: 4px; }
   label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
 
-  /* 양력/음력/윤달 고정 배치 (레이아웃 흔들림 방지) */
   .cal-type-row { display: inline-flex; align-items: center; gap: 6px; flex-wrap: nowrap; font-size: 11.5px; white-space: nowrap; }
   .cal-type-row label { display: inline-flex; align-items: center; gap: 2px; color: var(--text); font-weight: 600; cursor: pointer; }
   .cal-type-row label.disabled { opacity: 0.42; cursor: not-allowed; }
@@ -171,9 +184,8 @@
   .btn-ai { background: var(--accent); color: var(--accent-fg); border: none; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
   .btn-ai:disabled { opacity: 0.6; cursor: wait; }
 
-  /* 입력 완료 전에는 하단 결과 숨김 */
-  #resultSection { display: none; }
-  #resultSection.visible { display: block; }
+  #resultSection, #gunghapResultSection { display: none; }
+  #resultSection.visible, #gunghapResultSection.visible { display: block; }
 
   #captureArea { background: var(--bg); border-radius: 14px; padding: 2px; }
 
@@ -227,15 +239,8 @@
   .p-unseong { font-size: 11px; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 2px 2px; font-weight: 700; min-height: 20px; }
   .p-napeum { font-size: 10.5px; border-radius: 6px; padding: 2px 2px; font-weight: 700; min-height: 20px; border: 1px solid; }
 
-  .p-sinsal-list {
-    display: flex; flex-direction: column; gap: 2px;
-    padding-top: 2px; text-align: center;
-  }
-  .ss-tag {
-    display: block; width: 100%; font-size: 9.5px; padding: 1px 2px;
-    border-radius: 3px; line-height: 1.3;
-    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-  }
+  .p-sinsal-list { display: flex; flex-direction: column; gap: 2px; padding-top: 2px; text-align: center; }
+  .ss-tag { display: block; width: 100%; font-size: 9.5px; padding: 1px 2px; border-radius: 3px; line-height: 1.3; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
   .ss-tag.good { background: rgba(63,111,90,0.12); color: #2D5744; border-color: rgba(63,111,90,0.4); font-weight: 700; }
   [data-mode="dark"] .ss-tag.good { color: #8EBFA9; }
   .ss-tag.gm { background: rgba(107,83,122,0.14); color: #543E63; border-color: rgba(107,83,122,0.4); font-weight: 700; }
@@ -261,7 +266,7 @@
   .jj-god { font-size: 10.5px; color: var(--text); font-weight: 600; }
 
   .gm-summary { margin-top: 8px; font-size: 12px; color: var(--text-muted); background: var(--surface-2); padding: 6px 10px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
-  .oheng-bar { display: flex; justify-content: space-around; padding: 10px; background: var(--surface-2); border-radius: 10px; margin-top: 10px; font-size: 13px; font-weight: 700; }
+  .oheng-bar { display: flex; justify-content: space-around; padding: 10px; background: var(--surface-2); border-radius: 10px; margin-top: 10px; font-size: 13px; font-weight: 700; flex-wrap: wrap; gap: 6px; }
   .oheng-item span { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; border: 1px solid rgba(128,128,128,0.4); }
 
   .scroll-row { display: flex; flex-direction: row-reverse; overflow-x: auto; gap: 6px; padding-bottom: 6px; min-height: 44px; align-items: stretch; }
@@ -279,28 +284,11 @@
   .mini-card.active { border: 2px solid var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
   .mini-top { font-size: 10px; color: var(--text-muted); font-weight: 700; line-height: 1.3; height: 14px; }
   .mini-god { font-size: 10px; color: var(--text); font-weight: 700; line-height: 1.3; margin: 1px 0; height: 14px; }
-  .mini-hj {
-    font-size: 18px; font-weight: 800; border-radius: 5px; margin: 2px 0;
-    border: 1px solid; padding: 2px 0; font-family: "Noto Serif KR", "Batang", serif;
-    height: 32px; display: flex; align-items: center; justify-content: center;
-  }
-  .mini-unseong {
-    font-size: 9.5px; color: var(--accent); font-weight: 700;
-    background: var(--accent-soft); border-radius: 4px; padding: 1px 2px; margin-top: 2px;
-    height: 17px; display: flex; align-items: center; justify-content: center;
-  }
+  .mini-hj { font-size: 18px; font-weight: 800; border-radius: 5px; margin: 2px 0; border: 1px solid; padding: 2px 0; font-family: "Noto Serif KR", "Batang", serif; height: 32px; display: flex; align-items: center; justify-content: center; }
+  .mini-unseong { font-size: 9.5px; color: var(--accent); font-weight: 700; background: var(--accent-soft); border-radius: 4px; padding: 1px 2px; margin-top: 2px; height: 17px; display: flex; align-items: center; justify-content: center; }
 
-  .mc-list {
-    margin-top: 3px; padding-top: 3px;
-    border-top: 1px dashed var(--border);
-    display: flex; flex-direction: column; gap: 2px; align-items: stretch;
-  }
-  .mc-tag {
-    display: block; width: 100%; font-size: 8.5px; font-weight: 700;
-    padding: 0 2px; border-radius: 3px; line-height: 1.35;
-    background: var(--surface); border: 1px solid var(--border); color: var(--text);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
+  .mc-list { margin-top: 3px; padding-top: 3px; border-top: 1px dashed var(--border); display: flex; flex-direction: column; gap: 2px; align-items: stretch; }
+  .mc-tag { display: block; width: 100%; font-size: 8.5px; font-weight: 700; padding: 0 2px; border-radius: 3px; line-height: 1.35; background: var(--surface); border: 1px solid var(--border); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mc-tag.hap { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
   .mc-tag.samhap { background: rgba(63,111,90,0.14); color: #2D5744; border-color: rgba(63,111,90,0.45); }
   [data-mode="dark"] .mc-tag.samhap { color: #8EBFA9; }
@@ -316,13 +304,29 @@
   .now-slot { height: 18px; display: flex; align-items: center; justify-content: center; margin-top: auto; padding-top: 3px; }
   .now-badge { display: inline-block; font-size: 9px; font-weight: 800; background: var(--accent); color: var(--accent-fg); padding: 1px 5px; border-radius: 99px; }
 
+  /* ================= 궁합 전용 스타일 ================= */
+  .gh-type-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 12px; }
+  .gh-type-btn {
+    padding: 8px 6px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .gh-type-btn.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .gh-grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .gh-person-box {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px;
+  }
+  .gh-person-title { font-size: 13px; font-weight: 800; color: var(--accent); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .gh-mini-pillars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; text-align: center; }
+  .gh-p-hj { font-size: 20px; font-weight: 800; border-radius: 7px; border: 1.5px solid; padding: 5px 0; font-family: "Noto Serif KR", "Batang", serif; }
+  .gh-p-hj.empty { background: var(--surface-2); color: var(--text-muted); border-color: var(--border); font-size: 11px; font-family: inherit; }
+
   @media (min-width: 768px) {
     .app-container { max-width: 1180px; padding: 18px 22px; }
     .form-grid { grid-template-columns: 1fr 1fr 1.25fr 1fr; }
-    .scroll-row {
-      display: grid; grid-template-columns: repeat(10, minmax(0, 1fr));
-      direction: rtl; overflow-x: visible; gap: 6px;
-    }
+    .gh-type-row { grid-template-columns: repeat(4, 1fr); }
+    .gh-grid-2 { grid-template-columns: 1fr 1fr; }
+    .scroll-row { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); direction: rtl; overflow-x: visible; gap: 6px; }
     .wolun-row-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .mini-card { direction: ltr; width: 100%; min-width: 0; max-width: none; }
     .empty-row-msg { direction: ltr; grid-column: 1 / -1; }
@@ -373,6 +377,12 @@
     </div>
   </header>
 
+  <!-- 상단 모드 전환 탭 -->
+  <div class="mode-switch">
+    <button type="button" class="mode-tab active" id="modeTabSingle" onclick="switchAppMode('single')">👤 개인 만세력</button>
+    <button type="button" class="mode-tab" id="modeTabGunghap" onclick="switchAppMode('gunghap')">💞 궁합 보기</button>
+  </div>
+
   <div class="card" id="apiPanel">
     <div class="card-title">
       <span>Gemini API 연결 설정 (무료 티어)</span>
@@ -393,133 +403,248 @@
     <div class="status-msg" id="apiStatus"></div>
   </div>
 
-  <div class="card">
-    <div class="saved-bar" id="savedBar" style="display:none;"></div>
-    <div class="form-grid">
-      <div class="form-group">
-        <label>이름</label>
-        <input type="text" id="inName" value="홍길동" placeholder="홍길동">
-      </div>
-      <div class="form-group">
-        <label>성별</label>
-        <select id="inGender">
-          <option value="M" selected>남자 (건명 · 乾命)</option>
-          <option value="F">여자 (곤명 · 坤命)</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:nowrap;">
-          <label style="margin:0; white-space:nowrap;">생년월일</label>
-          <div class="cal-type-row">
-            <label><input type="radio" name="calType" value="solar" checked onchange="onCalTypeChange()">양력</label>
-            <label><input type="radio" name="calType" value="lunar" onchange="onCalTypeChange()">음력</label>
-            <label id="leapWrap" class="disabled"><input type="checkbox" id="chkLeap" disabled>윤달</label>
-          </div>
+  <!-- ================= 1) 개인 만세력 뷰 ================= -->
+  <div id="singleView">
+    <div class="card">
+      <div class="saved-bar" id="savedBar" style="display:none;"></div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>이름</label>
+          <input type="text" id="inName" value="홍길동" placeholder="홍길동">
         </div>
-        <input type="hidden" id="inDate" value="">
-        <button type="button" class="picker-trigger-btn empty" id="dateTriggerBtn" onclick="openDateModal()">
-          <span id="dateTriggerText">날짜 선택</span>
-          <span class="picker-trigger-icon">▾</span>
-        </button>
-      </div>
-      <div class="form-group">
-        <label>태어난 시간</label>
-        <input type="hidden" id="inTime" value="">
-        <button type="button" class="picker-trigger-btn empty" id="timeTriggerBtn" onclick="openTimeModal()">
-          <span id="timeTriggerText">시간 선택</span>
-          <span class="picker-trigger-icon">▾</span>
-        </button>
-      </div>
-      <div class="checks-row">
-        <label><input type="checkbox" id="chkUnknown" onchange="toggleUnknownTime()"> 시간 모름 (3주 6자)</label>
-        <label><input type="checkbox" id="chkSolar" checked> 진태양시 (-30분)</label>
-        <label><input type="checkbox" id="chkSummer"> 서머타임 (-60분)</label>
-        <label><input type="checkbox" id="chkYaja"> 야자시 적용</label>
-      </div>
-      <div class="form-btn-row">
-        <button class="btn-submit" onclick="calculateSaju()">만세력 보기 & 기본 분석</button>
-        <button type="button" class="btn-save" onclick="saveCurrentProfile()">💾 명식 저장</button>
+        <div class="form-group">
+          <label>성별</label>
+          <select id="inGender">
+            <option value="M" selected>남자 (건명 · 乾命)</option>
+            <option value="F">여자 (곤명 · 坤命)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:nowrap;">
+            <label style="margin:0; white-space:nowrap;">생년월일</label>
+            <div class="cal-type-row">
+              <label><input type="radio" name="calType" value="solar" checked onchange="onCalTypeChange()">양력</label>
+              <label><input type="radio" name="calType" value="lunar" onchange="onCalTypeChange()">음력</label>
+              <label id="leapWrap" class="disabled"><input type="checkbox" id="chkLeap" disabled>윤달</label>
+            </div>
+          </div>
+          <input type="hidden" id="inDate" value="">
+          <button type="button" class="picker-trigger-btn empty" id="dateTriggerBtn" onclick="openDateModal('single')">
+            <span id="dateTriggerText">날짜 선택</span>
+            <span class="picker-trigger-icon">▾</span>
+          </button>
+        </div>
+        <div class="form-group">
+          <label>태어난 시간</label>
+          <input type="hidden" id="inTime" value="">
+          <button type="button" class="picker-trigger-btn empty" id="timeTriggerBtn" onclick="openTimeModal('single')">
+            <span id="timeTriggerText">시간 선택</span>
+            <span class="picker-trigger-icon">▾</span>
+          </button>
+        </div>
+        <div class="checks-row">
+          <label><input type="checkbox" id="chkUnknown" onchange="toggleUnknownTime()"> 시간 모름 (3주 6자)</label>
+          <label><input type="checkbox" id="chkSolar" checked> 진태양시 (-30분)</label>
+          <label><input type="checkbox" id="chkSummer"> 서머타임 (-60분)</label>
+          <label><input type="checkbox" id="chkYaja"> 야자시 적용</label>
+        </div>
+        <div class="form-btn-row">
+          <button class="btn-submit" onclick="calculateSaju()">만세력 보기 & 기본 분석</button>
+          <button type="button" class="btn-save" onclick="saveCurrentProfile()">💾 명식 저장</button>
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- 입력 완료 후 표시되는 전체 결과 영역 -->
-  <div id="resultSection">
-    <div id="captureArea">
-      <div class="profile-banner">
-        <div>
-          <div class="profile-name-row">
-            <span class="profile-name" id="outName">홍길동</span>
-            <span class="badge-myeong" id="outMyeong">건명 (乾命)</span>
-            <span class="badge-age" id="outAge">연제 -세</span>
+    <div id="resultSection">
+      <div id="captureArea">
+        <div class="profile-banner">
+          <div>
+            <div class="profile-name-row">
+              <span class="profile-name" id="outName">홍길동</span>
+              <span class="badge-myeong" id="outMyeong">건명 (乾命)</span>
+              <span class="badge-age" id="outAge">연제 -세</span>
+            </div>
+            <div class="profile-meta" id="outMeta">생년월일을 입력하고 [만세력 보기]를 눌러주세요</div>
           </div>
-          <div class="profile-meta" id="outMeta">생년월일을 입력하고 [만세력 보기]를 눌러주세요</div>
+          <div class="profile-meta" id="outDaeunInfo" style="font-weight:700; color:var(--accent);">-</div>
         </div>
-        <div class="profile-meta" id="outDaeunInfo" style="font-weight:700; color:var(--accent);">-</div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>사주 원국 (四柱原局)</span>
+            <span style="font-size:11px; color:var(--text-muted);" id="outAdjustNote">대기 중</span>
+          </div>
+          <div class="rel-bar" id="relBar">
+            <div class="rel-col"><div class="rel-col-title">합 (천간·육·삼·암)</div><div class="rel-empty">-</div></div>
+            <div class="rel-col"><div class="rel-col-title">형·충·파·해·원진</div><div class="rel-empty">-</div></div>
+          </div>
+          <div class="pillar-grid" id="pillarGrid"></div>
+          <div class="jijang-wrap" id="jijangWrap">
+            <div class="jijang-title">지장간 (支藏干 · 오행색 / 십성)</div>
+            <table class="jijang-table" id="jijangTable"></table>
+          </div>
+          <div class="gm-summary" id="gmSummary">
+            <span><strong>공망 (空亡):</strong> -</span>
+            <span style="font-size:11px;">일주 기준</span>
+          </div>
+          <div class="oheng-bar" id="ohengBar"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>대운 (大運)</span><span style="font-size:11px; color:var(--text-muted);">12신살 → 합 → 형충파원진 → 특수신살 → 길신</span></div>
+          <div class="scroll-row" id="daeunRow"><div class="empty-row-msg">미상</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>세운 (歲運)</span><span style="font-size:11px; color:var(--text-muted);" id="seunNowLabel"></span></div>
+          <div class="scroll-row" id="seunRow"><div class="empty-row-msg">미상</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span id="wolunTitle">월운 (양력)</span><span style="font-size:11px; color:var(--text-muted);" id="wolunNowLabel"></span></div>
+          <div class="scroll-row wolun-row-grid" id="wolunRow"><div class="empty-row-msg">미상</div></div>
+        </div>
       </div>
 
       <div class="card">
         <div class="card-title">
-          <span>사주 원국 (四柱原局)</span>
-          <span style="font-size:11px; color:var(--text-muted);" id="outAdjustNote">대기 중</span>
-        </div>
-        <div class="rel-bar" id="relBar">
-          <div class="rel-col">
-            <div class="rel-col-title">합 (천간·육·삼·암)</div>
-            <div class="rel-empty">-</div>
-          </div>
-          <div class="rel-col">
-            <div class="rel-col-title">형·충·파·해·원진</div>
-            <div class="rel-empty">-</div>
+          <span>사주 분석 리포트 (2027~2029)</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-icon" id="btnCopyAi" onclick="copyAiReportText()">📋 리포트 복사</button>
+            <button class="btn-ai" id="btnGenAi" onclick="generateAiReport()">✨ 상세 분석 리포트 생성</button>
           </div>
         </div>
-        <div class="pillar-grid" id="pillarGrid"></div>
-
-        <div class="jijang-wrap" id="jijangWrap">
-          <div class="jijang-title">지장간 (支藏干 · 오행색 / 십성)</div>
-          <table class="jijang-table" id="jijangTable"></table>
+        <div class="tabs">
+          <button class="tab-btn active" onclick="showTab(0, this)">1. 사주 오행 풀이</button>
+          <button class="tab-btn" onclick="showTab(1, this)">2. 신살 및 생애 주기운</button>
+          <button class="tab-btn" onclick="showTab(2, this)">3. 대운 주기</button>
+          <button class="tab-btn" onclick="showTab(3, this)">4. 3년 운의 흐름(2027~2029)</button>
+          <button class="tab-btn" onclick="showTab(4, this)">5. 추가 항목 Q&A</button>
+          <button class="tab-btn" onclick="showTab(5, this)">6. 개운 항목</button>
         </div>
-
-        <div class="gm-summary" id="gmSummary">
-          <span><strong>공망 (空亡):</strong> -</span>
-          <span style="font-size:11px;">일주 기준</span>
-        </div>
-        <div class="oheng-bar" id="ohengBar"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title"><span>대운 (大運)</span><span style="font-size:11px; color:var(--text-muted);">12신살 → 합 → 형충파원진 → 특수신살 → 길신</span></div>
-        <div class="scroll-row" id="daeunRow"><div class="empty-row-msg">미상</div></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title"><span>세운 (歲運)</span><span style="font-size:11px; color:var(--text-muted);" id="seunNowLabel"></span></div>
-        <div class="scroll-row" id="seunRow"><div class="empty-row-msg">미상</div></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title"><span id="wolunTitle">월운 (양력)</span><span style="font-size:11px; color:var(--text-muted);" id="wolunNowLabel"></span></div>
-        <div class="scroll-row wolun-row-grid" id="wolunRow"><div class="empty-row-msg">미상</div></div>
+        <div id="reportContent" class="report-box"></div>
       </div>
     </div>
+  </div>
 
+  <!-- ================= 2) 궁합 보기 뷰 ================= -->
+  <div id="gunghapView" style="display:none;">
     <div class="card">
-      <div class="card-title">
-        <span>사주 분석 리포트 (2027~2029)</span>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn-icon" id="btnCopyAi" onclick="copyAiReportText()">📋 리포트 복사</button>
-          <button class="btn-ai" id="btnGenAi" onclick="generateAiReport()">✨ 상세 분석 리포트 생성</button>
+      <div class="card-title"><span>궁합 유형 선택</span></div>
+      <div class="gh-type-row">
+        <button type="button" class="gh-type-btn active" data-gh="연애·결혼" onclick="setGhType(this)">💞 연애·결혼</button>
+        <button type="button" class="gh-type-btn" data-gh="재회" onclick="setGhType(this)">🔄 재회</button>
+        <button type="button" class="gh-type-btn" data-gh="동업·비즈니스" onclick="setGhType(this)">🤝 동업·비즈니스</button>
+        <button type="button" class="gh-type-btn" data-gh="가족(부모·자녀·형제)" onclick="setGhType(this)">👨‍👩‍👧 가족(부모·자녀·형제)</button>
+      </div>
+
+      <div class="gh-grid-2">
+        <!-- 사람 A -->
+        <div class="gh-person-box">
+          <div class="gh-person-title">
+            <span>사람 A (기준)</span>
+            <select id="ghLoadA" style="width:auto; padding:4px 6px; font-size:11.5px;" onchange="loadSavedIntoGh('A', this.value)">
+              <option value="">저장된 명식 불러오기</option>
+            </select>
+          </div>
+          <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+            <div class="form-group"><label>이름</label><input type="text" id="ghNameA" placeholder="이름 A" value="홍길동"></div>
+            <div class="form-group"><label>성별</label><select id="ghGenderA"><option value="M">남자</option><option value="F">여자</option></select></div>
+            <div class="form-group" style="grid-column:1 / -1;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <label style="margin:0;">생년월일</label>
+                <div class="cal-type-row">
+                  <label><input type="radio" name="ghCalA" value="solar" checked onchange="onGhCalChange('A')">양력</label>
+                  <label><input type="radio" name="ghCalA" value="lunar" onchange="onGhCalChange('A')">음력</label>
+                  <label id="ghLeapWrapA" class="disabled"><input type="checkbox" id="ghLeapA" disabled>윤달</label>
+                </div>
+              </div>
+              <input type="hidden" id="ghDateA" value="">
+              <button type="button" class="picker-trigger-btn empty" id="ghDateBtnA" onclick="openDateModal('ghA')">
+                <span id="ghDateTxtA">날짜 선택</span><span class="picker-trigger-icon">▾</span>
+              </button>
+            </div>
+            <div class="form-group">
+              <label>태어난 시간</label>
+              <input type="hidden" id="ghTimeA" value="">
+              <button type="button" class="picker-trigger-btn empty" id="ghTimeBtnA" onclick="openTimeModal('ghA')">
+                <span id="ghTimeTxtA">시간 선택</span><span class="picker-trigger-icon">▾</span>
+              </button>
+            </div>
+            <div class="form-group" style="justify-content:flex-end;">
+              <label style="display:flex; align-items:center; gap:4px; color:var(--text); padding-bottom:8px;">
+                <input type="checkbox" id="ghUnkA" onchange="document.getElementById('ghTimeBtnA').disabled=this.checked"> 시간 모름
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 사람 B -->
+        <div class="gh-person-box">
+          <div class="gh-person-title">
+            <span>사람 B (상대)</span>
+            <select id="ghLoadB" style="width:auto; padding:4px 6px; font-size:11.5px;" onchange="loadSavedIntoGh('B', this.value)">
+              <option value="">저장된 명식 불러오기</option>
+            </select>
+          </div>
+          <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+            <div class="form-group"><label>이름</label><input type="text" id="ghNameB" placeholder="이름 B" value="상대방"></div>
+            <div class="form-group"><label>성별</label><select id="ghGenderB"><option value="F" selected>여자</option><option value="M">남자</option></select></div>
+            <div class="form-group" style="grid-column:1 / -1;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <label style="margin:0;">생년월일</label>
+                <div class="cal-type-row">
+                  <label><input type="radio" name="ghCalB" value="solar" checked onchange="onGhCalChange('B')">양력</label>
+                  <label><input type="radio" name="ghCalB" value="lunar" onchange="onGhCalChange('B')">음력</label>
+                  <label id="ghLeapWrapB" class="disabled"><input type="checkbox" id="ghLeapB" disabled>윤달</label>
+                </div>
+              </div>
+              <input type="hidden" id="ghDateB" value="">
+              <button type="button" class="picker-trigger-btn empty" id="ghDateBtnB" onclick="openDateModal('ghB')">
+                <span id="ghDateTxtB">날짜 선택</span><span class="picker-trigger-icon">▾</span>
+              </button>
+            </div>
+            <div class="form-group">
+              <label>태어난 시간</label>
+              <input type="hidden" id="ghTimeB" value="">
+              <button type="button" class="picker-trigger-btn empty" id="ghTimeBtnB" onclick="openTimeModal('ghB')">
+                <span id="ghTimeTxtB">시간 선택</span><span class="picker-trigger-icon">▾</span>
+              </button>
+            </div>
+            <div class="form-group" style="justify-content:flex-end;">
+              <label style="display:flex; align-items:center; gap:4px; color:var(--text); padding-bottom:8px;">
+                <input type="checkbox" id="ghUnkB" onchange="document.getElementById('ghTimeBtnB').disabled=this.checked"> 시간 모름
+              </label>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="tabs">
-        <button class="tab-btn active" onclick="showTab(0, this)">1. 사주 오행 풀이</button>
-        <button class="tab-btn" onclick="showTab(1, this)">2. 신살 및 생애 주기운</button>
-        <button class="tab-btn" onclick="showTab(2, this)">3. 대운 주기</button>
-        <button class="tab-btn" onclick="showTab(3, this)">4. 3년 운의 흐름(2027~2029)</button>
-        <button class="tab-btn" onclick="showTab(4, this)">5. 추가 항목 Q&A</button>
-        <button class="tab-btn" onclick="showTab(5, this)">6. 개운 항목</button>
+
+      <button class="btn-submit" style="width:100%; margin-top:12px;" onclick="calculateGunghap()">💞 궁합 원국 비교 & 기본 분석</button>
+    </div>
+
+    <div id="gunghapResultSection">
+      <div class="card">
+        <div class="card-title"><span id="ghCompareTitle">두 사람 원국 비교</span></div>
+        <div class="gh-grid-2" id="ghPillarsCompare"></div>
+        <div class="rel-bar" id="ghRelBar" style="margin-top:12px; margin-bottom:0;"></div>
+        <div class="oheng-bar" id="ghOhengBar"></div>
+        <div class="gm-summary" id="ghMutualSinsal" style="flex-direction:column; align-items:flex-start; gap:3px; margin-top:8px;"></div>
       </div>
-      <div id="reportContent" class="report-box"></div>
+
+      <div class="card">
+        <div class="card-title">
+          <span id="ghReportHeader">궁합 상세 리포트</span>
+          <button class="btn-ai" id="btnGenGhAi" onclick="generateGunghapAiReport()">✨ 상세 궁합 리포트 생성</button>
+        </div>
+        <div class="tabs">
+          <button class="tab-btn active" onclick="showGhTab(0, this)">1. 기운 조화</button>
+          <button class="tab-btn" onclick="showGhTab(1, this)">2. 갈등과 해법</button>
+          <button class="tab-btn" onclick="showGhTab(2, this)">3. 2027~2029년 흐름</button>
+          <button class="tab-btn" onclick="showGhTab(3, this)">4. 궁합 추가 Q&A</button>
+        </div>
+        <div id="ghReportContent" class="report-box"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -535,9 +660,7 @@
       <select id="calYear" style="flex:1.2" onchange="renderCalendarGrid()"></select>
       <select id="calMonth" style="flex:1" onchange="renderCalendarGrid()"></select>
     </div>
-    <div class="cal-weekdays">
-      <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
-    </div>
+    <div class="cal-weekdays"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
     <div class="cal-grid" id="calGrid"></div>
   </div>
 </div>
@@ -550,14 +673,8 @@
       <button class="btn-icon" onclick="closeTimeModal()">닫기</button>
     </div>
     <div class="time-picker-cols">
-      <div>
-        <div class="time-col-label">시 (00~23)</div>
-        <div class="time-scroll-list" id="timeHourList"></div>
-      </div>
-      <div>
-        <div class="time-col-label">분 (00~59)</div>
-        <div class="time-scroll-list" id="timeMinList"></div>
-      </div>
+      <div><div class="time-col-label">시 (00~23)</div><div class="time-scroll-list" id="timeHourList"></div></div>
+      <div><div class="time-col-label">분 (00~59)</div><div class="time-scroll-list" id="timeMinList"></div></div>
     </div>
     <div class="modal-actions">
       <button class="btn-modal" onclick="closeTimeModal()">취소</button>
@@ -582,25 +699,17 @@ const NAPEUM_30 = [
   '정천수','옥상토','벽력화','송백목','장류수','사중금','산하화','평지목','벽상토','금박금',
   '복등화','천하수','대역토','차천금','상자목','대계수','사중토','천상화','석류목','대해수'
 ];
-function getNapeum(g, j) {
-  const idx = ((6 * g - 5 * j) % 60 + 60) % 60;
-  return NAPEUM_30[Math.floor(idx / 2)];
-}
+function getNapeum(g, j) { return NAPEUM_30[Math.floor((((6 * g - 5 * j) % 60 + 60) % 60) / 2)]; }
 function getNapeumElement(name) {
   const last = name.slice(-1);
-  if (last === '목') return 'wood';
-  if (last === '화') return 'fire';
-  if (last === '토') return 'earth';
-  if (last === '금') return 'metal';
-  return 'water';
+  return last === '목' ? 'wood' : last === '화' ? 'fire' : last === '토' ? 'earth' : last === '금' ? 'metal' : 'water';
 }
 
 const UNSEONG_12 = ['장생','목욕','관대','건록','제왕','쇠','병','사','묘','절','태','양'];
 const UNSEONG_START = [11, 6, 2, 9, 2, 9, 5, 0, 8, 3];
 function get12Unseong(dayG, targetJ) {
   const start = UNSEONG_START[dayG];
-  const isYang = GAN_YY[dayG] === 1;
-  const idx = isYang ? (targetJ - start + 12) % 12 : (start - targetJ + 12) % 12;
+  const idx = GAN_YY[dayG] === 1 ? (targetJ - start + 12) % 12 : (start - targetJ + 12) % 12;
   return UNSEONG_12[idx];
 }
 
@@ -609,18 +718,13 @@ const JIJANGGAN = [
   [2, 5, 3], [3, 1, 5], [4, 8, 6], [6, 7], [7, 3, 4], [4, 0, 8]
 ];
 
-const TEN_GODS = {
-  same: ['비견','겁재'], gen: ['식신','상관'], ctrl: ['편재','정재'],
-  ctrled: ['편관','정관'], gened: ['편인','정인']
-};
+const TEN_GODS = { same:['비견','겁재'], gen:['식신','상관'], ctrl:['편재','정재'], ctrled:['편관','정관'], gened:['편인','정인'] };
 const EL_IDX = { wood:0, fire:1, earth:2, metal:3, water:4 };
 const JEOL_DAYS = [6, 4, 6, 5, 6, 6, 7, 8, 8, 8, 7, 7];
 
 function getTenGod(dayGanIdx, targetEl, targetYy) {
-  const dEl = EL_IDX[GAN_EL[dayGanIdx]];
-  const tEl = EL_IDX[targetEl];
-  const dYy = GAN_YY[dayGanIdx];
-  const samePol = (dYy === targetYy) ? 0 : 1;
+  const dEl = EL_IDX[GAN_EL[dayGanIdx]], tEl = EL_IDX[targetEl];
+  const samePol = GAN_YY[dayGanIdx] === targetYy ? 0 : 1;
   const diff = (tEl - dEl + 5) % 5;
   if (diff === 0) return TEN_GODS.same[samePol];
   if (diff === 1) return TEN_GODS.gen[samePol];
@@ -640,8 +744,7 @@ function get12SinsalName(baseJ, targetJ) {
   if ([2,6,10].includes(baseJ)) start = 11;
   else if ([5,9,1].includes(baseJ)) start = 2;
   else if ([11,3,7].includes(baseJ)) start = 8;
-  const idx = (targetJ - start + 12) % 12;
-  return SINSAL_12_NAMES[idx];
+  return SINSAL_12_NAMES[(targetJ - start + 12) % 12];
 }
 
 function getGoshinGwasuk(yearJ) {
@@ -652,14 +755,11 @@ function getGoshinGwasuk(yearJ) {
 }
 
 function getCategorizedSinsal(targetG, targetJ, dayG, dayJ, yearJ, monthJ, gmPair, isDayPillar=false, include12=true, natJSet=null) {
-  const s12 = [];
-  const special = [];
-  const good = [];
+  const s12 = [], special = [], good = [];
   const add = (arr, t, cls='') => { if (!arr.some(x => x.t === t)) arr.push({ t, cls }); };
 
   if (include12) {
-    const s12y = get12SinsalName(yearJ, targetJ);
-    const s12d = get12SinsalName(dayJ, targetJ);
+    const s12y = get12SinsalName(yearJ, targetJ), s12d = get12SinsalName(dayJ, targetJ);
     add(s12, s12y, ['년살','역마살','화개살','장성살','반안살'].includes(s12y) ? '' : 'bad');
     if (s12d !== s12y) add(s12, s12d, ['년살','역마살','화개살','장성살','반안살'].includes(s12d) ? '' : 'bad');
   } else {
@@ -726,24 +826,19 @@ function getCategorizedSinsal(targetG, targetJ, dayG, dayJ, yearJ, monthJ, gmPai
 
 function getRelationsGrouped(pillars) {
   const valid = pillars.filter(p => p.p !== null);
-  const hap = [];
-  const warn = [];
+  const hap = [], warn = [];
   const add = (arr, t, cls='') => { if (!arr.some(x => x.t === t)) arr.push({ t, cls }); };
   const pairMatch = (a, b, arr) => arr.some(x => (x[0]===a && x[1]===b) || (x[0]===b && x[1]===a));
   const jSet = new Set(valid.map(v => v.p.j));
 
   const samhap = [
-    { j:[8,0,4], name:'신자진 수(水) 삼합' },
-    { j:[2,6,10], name:'인오술 화(火) 삼합' },
-    { j:[5,9,1], name:'사유축 금(金) 삼합' },
-    { j:[11,3,7], name:'해묘미 목(木) 삼합' }
+    { j:[8,0,4], name:'신자진 수(水) 삼합' }, { j:[2,6,10], name:'인오술 화(火) 삼합' },
+    { j:[5,9,1], name:'사유축 금(金) 삼합' }, { j:[11,3,7], name:'해묘미 목(木) 삼합' }
   ];
   samhap.forEach(s => {
     const matched = s.j.filter(x => jSet.has(x));
     if (matched.length === 3) add(hap, `[삼합] ${s.name}`, 'samhap');
-    else if (matched.length === 2 && matched.includes(s.j[1])) {
-      add(hap, `[반합] ${JI_KR[matched[0]]}${JI_KR[matched[1]]} 삼합`, 'samhap');
-    }
+    else if (matched.length === 2 && matched.includes(s.j[1])) add(hap, `[반합] ${JI_KR[matched[0]]}${JI_KR[matched[1]]} 삼합`, 'samhap');
   });
 
   const ganHap = [[0,5,'갑기합'],[1,6,'을경합'],[2,7,'병신합'],[3,8,'정임합'],[4,9,'무계합']];
@@ -774,23 +869,52 @@ function getRelationsGrouped(pillars) {
   return { hap, warn };
 }
 
+function getCrossRelations(sA, sB) {
+  const colsA = [{l:'시주',p:sA.hourP},{l:'일주',p:sA.dayP},{l:'월주',p:sA.monthP},{l:'년주',p:sA.yearP}].filter(x=>x.p);
+  const colsB = [{l:'시주',p:sB.hourP},{l:'일주',p:sB.dayP},{l:'월주',p:sB.monthP},{l:'년주',p:sB.yearP}].filter(x=>x.p);
+  const hap = [], warn = [];
+  const add = (arr, t, cls='') => { if (!arr.some(x => x.t === t)) arr.push({ t, cls }); };
+  const pairMatch = (a, b, arr) => arr.some(x => (x[0]===a && x[1]===b) || (x[0]===b && x[1]===a));
+
+  const ganHap = [[0,5,'갑기합'],[1,6,'을경합'],[2,7,'병신합'],[3,8,'정임합'],[4,9,'무계합']];
+  const ganChung = [[0,6,'갑경충'],[1,7,'을신충'],[2,8,'병임충'],[3,9,'정계충']];
+  const jiYukhap = [[0,1,'자축'],[2,11,'인해'],[3,10,'묘술'],[4,9,'진유'],[5,8,'사신'],[6,7,'오미']];
+  const jiAmhap = [[2,1,'인축'],[3,8,'묘신'],[6,11,'오해'],[0,4,'자술']];
+  const jiChung = [[0,6,'자오충'],[1,7,'축미충'],[2,8,'인신충'],[3,9,'묘유충'],[4,10,'진술충'],[5,11,'사해충']];
+  const jiHyeong = [[2,5,'인사형'],[5,8,'사신형'],[2,8,'인신형'],[1,10,'축술형'],[10,7,'술미형'],[1,7,'축미형'],[0,3,'자묘형']];
+  const jiPa = [[0,9,'자유파'],[3,6,'묘오파'],[4,1,'진축파'],[7,10,'미술파'],[2,11,'인해파'],[5,8,'사신파']];
+  const jiHae = [[0,7,'자미해'],[1,6,'축오해'],[2,5,'인사해'],[3,4,'묘진해'],[8,11,'신해해'],[9,10,'유술해']];
+  const jiWonjin = [[0,7,'자미원진'],[1,6,'축오원진'],[2,9,'인유원진'],[3,8,'묘신원진'],[4,11,'진해원진'],[5,10,'사술원진']];
+
+  colsA.forEach(ca => {
+    colsB.forEach(cb => {
+      const a = ca.p, b = cb.p;
+      const tag = `${ca.l[0]}·${cb.l[0]}`;
+      ganHap.forEach(x => { if ((a.g===x[0]&&b.g===x[1])||(a.g===x[1]&&b.g===x[0])) add(hap, `[${tag}] 천간합 ${x[2]}`, ''); });
+      jiYukhap.forEach(x => { if (pairMatch(a.j,b.j,[[x[0],x[1]]])) add(hap, `[${tag}] 육합 ${x[2]}`, ''); });
+      jiAmhap.forEach(x => { if (pairMatch(a.j,b.j,[[x[0],x[1]]])) add(hap, `[${tag}] 암합 ${x[2]}`, 'amhap'); });
+
+      ganChung.forEach(x => { if ((a.g===x[0]&&b.g===x[1])||(a.g===x[1]&&b.g===x[0])) add(warn, `[${tag}] 충 ${x[2]}`, 'warn'); });
+      jiChung.forEach(x => { if (pairMatch(a.j,b.j,[[x[0],x[1]]])) add(warn, `[${tag}] 충 ${x[2]}`, 'warn'); });
+      jiHyeong.forEach(x => { if (pairMatch(a.j,b.j,[[x[0],x[1]]])) add(warn, `[${tag}] 형 ${x[2]}`, 'warn'); });
+      jiPa.forEach(x => { if (pairMatch(a.j,b.j,[[x[0],x[1]]])) add(warn, `[${tag}] 파 ${x[2]}`, 'warn'); });
+      jiHae.forEach(x => { if (pairMatch(a.j,b.j,[[x[0],x[1]]])) add(warn, `[${tag}] 해 ${x[2]}`, 'warn'); });
+      jiWonjin.forEach(x => { if (pairMatch(a.j,b.j,[[x[0],x[1]]])) add(warn, `[${tag}] 원진 ${x[2]}`, 'warn'); });
+    });
+  });
+  return { hap, warn };
+}
+
 function getLuckRelationsGrouped(luckG, luckJ) {
   const s = currentSaju;
   const targets = [s.yearP, s.monthP, s.dayP];
   if (s.hourP) targets.push(s.hourP);
 
-  const hap = [];
-  const warn = [];
+  const hap = [], warn = [];
   const add = (arr, t, cls='') => { if (!arr.some(x => x.t === t)) arr.push({ t, cls }); };
-
   const natSet = new Set(targets.map(p => p.j));
   const combined = new Set([...natSet, luckJ]);
-  const samhapGroups = [
-    { j:[8,0,4], name:'수삼합' },
-    { j:[2,6,10], name:'화삼합' },
-    { j:[5,9,1], name:'금삼합' },
-    { j:[11,3,7], name:'목삼합' }
-  ];
+  const samhapGroups = [{ j:[8,0,4], name:'수삼합' }, { j:[2,6,10], name:'화삼합' }, { j:[5,9,1], name:'금삼합' }, { j:[11,3,7], name:'목삼합' }];
   samhapGroups.forEach(sg => {
     if (!sg.j.includes(luckJ)) return;
     const natCount = sg.j.filter(x => natSet.has(x)).length;
@@ -799,23 +923,16 @@ function getLuckRelationsGrouped(luckG, luckJ) {
     else if (combMatch.length === 2 && natCount === 1 && combMatch.includes(sg.j[1])) add(hap, '반합', 'samhap');
   });
 
-  const ganHap = [[0,5],[1,6],[2,7],[3,8],[4,9]];
-  const ganChung = [[0,6],[1,7],[2,8],[3,9]];
-  const jiYukhap = [[0,1],[2,11],[3,10],[4,9],[5,8],[6,7]];
-  const jiAmhap = [[2,1],[3,8],[6,11],[0,4]];
-  const jiChung = [[0,6],[1,7],[2,8],[3,9],[4,10],[5,11]];
-  const jiHyeong = [[2,5],[5,8],[2,8],[1,10],[10,7],[1,7],[0,3]];
-  const jiPa = [[0,9],[3,6],[4,1],[7,10],[2,11],[5,8]];
-  const jiHae = [[0,7],[1,6],[2,5],[3,4],[8,11],[9,10]];
-  const jiWonjin = [[0,7],[1,6],[2,9],[3,8],[4,11],[5,10]];
-
+  const ganHap = [[0,5],[1,6],[2,7],[3,8],[4,9]], ganChung = [[0,6],[1,7],[2,8],[3,9]];
+  const jiYukhap = [[0,1],[2,11],[3,10],[4,9],[5,8],[6,7]], jiAmhap = [[2,1],[3,8],[6,11],[0,4]];
+  const jiChung = [[0,6],[1,7],[2,8],[3,9],[4,10],[5,11]], jiHyeong = [[2,5],[5,8],[2,8],[1,10],[10,7],[1,7],[0,3]];
+  const jiPa = [[0,9],[3,6],[4,1],[7,10],[2,11],[5,8]], jiHae = [[0,7],[1,6],[2,5],[3,4],[8,11],[9,10]], jiWonjin = [[0,7],[1,6],[2,9],[3,8],[4,11],[5,10]];
   const hasPair = (a, b, arr) => arr.some(x => (x[0]===a && x[1]===b) || (x[0]===b && x[1]===a));
 
   targets.forEach(p => {
     if (hasPair(luckG, p.g, ganHap)) add(hap, '천간합', 'hap');
     if (hasPair(luckJ, p.j, jiYukhap)) add(hap, '육합', 'hap');
     if (hasPair(luckJ, p.j, jiAmhap)) add(hap, '암합', 'hap');
-
     if (hasPair(luckG, p.g, ganChung)) add(warn, '천간충', 'warn');
     if (hasPair(luckJ, p.j, jiChung)) add(warn, '충', 'warn');
     if (hasPair(luckJ, p.j, jiHyeong)) add(warn, '형', 'warn');
@@ -823,32 +940,111 @@ function getLuckRelationsGrouped(luckG, luckJ) {
     if (hasPair(luckJ, p.j, jiHae)) add(warn, '해', 'warn');
     if (hasPair(luckJ, p.j, jiWonjin)) add(warn, '원진', 'warn');
   });
-
   return { hap, warn };
 }
 
 function calcDaeunNumber(y, m, d, isForward) {
   const birthMs = Date.UTC(y, m - 1, d);
   const candidates = [];
-  for (let dy = -1; dy <= 1; dy++) {
-    for (let mm = 0; mm < 12; mm++) candidates.push(Date.UTC(y + dy, mm, JEOL_DAYS[mm]));
-  }
+  for (let dy = -1; dy <= 1; dy++) for (let mm = 0; mm < 12; mm++) candidates.push(Date.UTC(y + dy, mm, JEOL_DAYS[mm]));
   candidates.sort((a, b) => a - b);
-  let diffDays = 0;
-  if (isForward) {
-    const next = candidates.find(t => t > birthMs) || birthMs + 15 * 86400000;
-    diffDays = (next - birthMs) / 86400000;
-  } else {
-    const prevList = candidates.filter(t => t <= birthMs);
-    const prev = prevList[prevList.length - 1] || birthMs - 15 * 86400000;
-    diffDays = (birthMs - prev) / 86400000;
-  }
+  let diffDays = isForward
+    ? ((candidates.find(t => t > birthMs) || birthMs + 15 * 86400000) - birthMs) / 86400000
+    : (birthMs - (candidates.filter(t => t <= birthMs).pop() || birthMs - 15 * 86400000)) / 86400000;
   return Math.max(1, Math.min(10, Math.round(diffDays / 3)));
 }
 
+function getDayGanJi(y, m, d) {
+  const diffDays = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(1996, 3, 21)) / 86400000);
+  return { g: ((4 + diffDays) % 10 + 10) % 10, j: ((0 + diffDays) % 12 + 12) % 12 };
+}
+
+// 공통 사주 계산 함수 (개인 & 궁합 공용)
+function computeSajuData(params) {
+  const { name, gender, dateVal, timeVal, isUnknown, useSolar, useSummer, useYaja, calType, isLeap } = params;
+  if (!dateVal) throw new Error(`${name} 생년월일을 선택해 주세요.`);
+  let [rawY, rawM, rawD] = dateVal.split('-').map(Number);
+  let [hh, mm] = (timeVal || '12:00').split(':').map(Number);
+
+  let y = rawY, m = rawM, d = rawD, lunarStr = '';
+  if (typeof KoreanLunarCalendar !== 'undefined') {
+    const cal = new KoreanLunarCalendar();
+    if (calType === 'lunar') {
+      if (!cal.setLunarDate(rawY, rawM, rawD, isLeap)) throw new Error(`${name}의 음력 날짜가 올바르지 않습니다.`);
+      const sObj = cal.getSolarCalendar();
+      y = sObj.year; m = sObj.month; d = sObj.day;
+      lunarStr = ` / (음) ${rawY}년 ${String(rawM).padStart(2,'0')}월 ${String(rawD).padStart(2,'0')}일${isLeap ? ' (윤달)' : ''}`;
+    } else {
+      cal.setSolarDate(y, m, d);
+      const lObj = cal.getLunarCalendar();
+      lunarStr = ` / (음) ${lObj.year}년 ${String(lObj.month).padStart(2,'0')}월 ${String(lObj.day).padStart(2,'0')}일${lObj.intercalation ? ' (윤달)' : ''}`;
+    }
+  } else if (calType === 'lunar') {
+    throw new Error('음력 변환 라이브러리를 불러오지 못했습니다.');
+  }
+
+  const now = new Date(), nowYear = now.getFullYear(), nowMonth = now.getMonth() + 1;
+  const korAge = nowYear - y + 1;
+  const offsetMin = (useSolar ? 30 : 0) + (useSummer ? 60 : 0);
+  let totalMin = hh * 60 + mm - offsetMin, dayShift = 0;
+  if (totalMin < 0) { totalMin += 1440; dayShift = -1; }
+  const adjH = Math.floor(totalMin / 60), adjM = totalMin % 60;
+
+  let baseDate = new Date(Date.UTC(y, m - 1, d + dayShift));
+  let dayDate = new Date(Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), baseDate.getUTCDate()));
+  if (!isUnknown && adjH === 23 && !useYaja) dayDate.setUTCDate(dayDate.getUTCDate() + 1);
+  const dayP = getDayGanJi(dayDate.getUTCFullYear(), dayDate.getUTCMonth() + 1, dayDate.getUTCDate());
+
+  let sYear = y;
+  if (m < 2 || (m === 2 && d < 4)) sYear -= 1;
+  const yearG = ((sYear - 4) % 10 + 10) % 10, yearJ = ((sYear - 4) % 12 + 12) % 12;
+
+  let mOrder = m - 2;
+  if (d < JEOL_DAYS[m - 1]) mOrder -= 1;
+  mOrder = (mOrder + 12) % 12;
+  const monthJ = (mOrder + 2) % 12, monthG = ((((yearG % 5) * 2 + 2) % 10) + mOrder) % 10;
+
+  let hourP = null;
+  if (!isUnknown) {
+    let hourJ = Math.floor((adjH + 1) / 2) % 12;
+    let hDayG = (adjH === 23 && useYaja) ? (dayP.g + 1) % 10 : dayP.g;
+    hourP = { g: ((hDayG % 5) * 2 + hourJ) % 10, j: hourJ };
+  }
+
+  const isForward = (GAN_YY[yearG] === 1 && gender === 'M') || (GAN_YY[yearG] === 0 && gender === 'F');
+  const daeunNum = calcDaeunNumber(y, m, d, isForward);
+  const gmPair = getGongmang(dayP.g, dayP.j);
+  const gmText = `${JI_KR[gmPair[0]]}${JI_KR[gmPair[1]]}(${JI[gmPair[0]]}${JI[gmPair[1]]})`;
+
+  const counts = { wood:0, fire:0, earth:0, metal:0, water:0 };
+  const cols = [{ label:'시주', p:hourP }, { label:'일주', p:dayP, isDay:true }, { label:'월주', p:{g:monthG,j:monthJ} }, { label:'년주', p:{g:yearG,j:yearJ} }];
+  cols.forEach(c => { if (c.p) { counts[GAN_EL[c.p.g]]++; counts[JI_EL[c.p.j]]++; } });
+  const natJSet = new Set(cols.filter(c => c.p).map(c => c.p.j));
+  const relsGrouped = getRelationsGrouped(cols);
+
+  return {
+    name, gender: gender === 'M' ? '남자' : '여자', myeongText: gender === 'M' ? '건명 (乾命)' : '곤명 (坤命)',
+    korAge, nowYear, nowMonth, y, m, d, hh, mm, adjH, adjM, isUnknown, lunarStr,
+    yearP:{g:yearG,j:yearJ}, monthP:{g:monthG,j:monthJ}, dayP, hourP,
+    isForward, daeunNum, counts, gmPair, gmText, natJSet, cols, relsGrouped,
+    rels: [...relsGrouped.hap.map(r => r.t), ...relsGrouped.warn.map(r => r.t)]
+  };
+}
+
+/* ================= 앱 모드 전환 ================= */
+let activeAppMode = 'single';
+function switchAppMode(mode) {
+  activeAppMode = mode;
+  document.getElementById('singleView').style.display = mode === 'single' ? 'block' : 'none';
+  document.getElementById('gunghapView').style.display = mode === 'gunghap' ? 'block' : 'none';
+  document.getElementById('modeTabSingle').classList.toggle('active', mode === 'single');
+  document.getElementById('modeTabGunghap').classList.toggle('active', mode === 'gunghap');
+  if (mode === 'gunghap') populateGhSavedSelects();
+}
+
+/* ================= 명식 저장 / 불러오기 ================= */
 function getSavedProfiles() {
-  try { return JSON.parse(localStorage.getItem('saju_saved_profiles') || '[]'); }
-  catch (e) { return []; }
+  try { return JSON.parse(localStorage.getItem('saju_saved_profiles') || '[]'); } catch (e) { return []; }
 }
 function renderSavedBar() {
   const list = getSavedProfiles();
@@ -856,11 +1052,41 @@ function renderSavedBar() {
   if (!list.length) { bar.style.display = 'none'; bar.innerHTML = ''; return; }
   bar.style.display = 'flex';
   bar.innerHTML = `<span style="font-size:11px; color:var(--text-muted); font-weight:700;">저장된 명식:</span>` +
-    list.map((p, idx) => `
-      <span class="saved-chip" onclick="loadSavedProfile(${idx})">
-        ${p.name} (${p.date})
-        <span class="saved-del" onclick="event.stopPropagation(); deleteSavedProfile(${idx})">×</span>
-      </span>`).join('');
+    list.map((p, idx) => `<span class="saved-chip" onclick="loadSavedProfile(${idx})">${p.name} (${p.date})<span class="saved-del" onclick="event.stopPropagation(); deleteSavedProfile(${idx})">×</span></span>`).join('');
+  populateGhSavedSelects();
+}
+function populateGhSavedSelects() {
+  const list = getSavedProfiles();
+  const opts = `<option value="">저장된 명식 불러오기</option>` + list.map((p, i) => `<option value="${i}">${p.name} (${p.date})</option>`).join('');
+  document.getElementById('ghLoadA').innerHTML = opts;
+  document.getElementById('ghLoadB').innerHTML = opts;
+}
+function loadSavedIntoGh(side, idx) {
+  if (idx === '') return;
+  const p = getSavedProfiles()[Number(idx)];
+  if (!p) return;
+  document.getElementById(`ghName${side}`).value = p.name;
+  document.getElementById(`ghGender${side}`).value = p.gender;
+  const r = document.querySelector(`input[name="ghCal${side}"][value="${p.calType || 'solar'}"]`);
+  if (r) r.checked = true;
+  document.getElementById(`ghLeap${side}`).checked = !!p.isLeap;
+  onGhCalChange(side);
+  document.getElementById(`ghDate${side}`).value = p.date;
+  const [y,m,d] = p.date.split('-');
+  const tag = p.calType === 'lunar' ? (p.isLeap ? '(음·윤) ' : '(음) ') : '(양) ';
+  document.getElementById(`ghDateTxt${side}`).textContent = `${tag}${y}년 ${m}월 ${d}일`;
+  document.getElementById(`ghDateBtn${side}`).classList.remove('empty');
+  document.getElementById(`ghUnk${side}`).checked = !!p.isUnknown;
+  document.getElementById(`ghTimeBtn${side}`).disabled = !!p.isUnknown;
+  if (p.time) {
+    document.getElementById(`ghTime${side}`).value = p.time;
+    document.getElementById(`ghTimeTxt${side}`).textContent = p.time;
+    document.getElementById(`ghTimeBtn${side}`).classList.remove('empty');
+  } else {
+    document.getElementById(`ghTime${side}`).value = '';
+    document.getElementById(`ghTimeTxt${side}`).textContent = '시간 선택';
+    document.getElementById(`ghTimeBtn${side}`).classList.add('empty');
+  }
 }
 function saveCurrentProfile() {
   const name = document.getElementById('inName').value.trim() || '이름없음';
@@ -891,6 +1117,7 @@ function loadSavedProfile(idx) {
   if (r) r.checked = true;
   document.getElementById('chkLeap').checked = !!p.isLeap;
   onCalTypeChange();
+  currentDateTarget = 'single';
   pickDate(p.date);
   document.getElementById('chkUnknown').checked = !!p.isUnknown;
   toggleUnknownTime();
@@ -915,31 +1142,39 @@ function deleteSavedProfile(idx) {
   renderSavedBar();
 }
 
+/* ================= 커스텀 날짜/시간 모달 (개인 & 궁합 공용) ================= */
+let currentDateTarget = 'single', currentTimeTarget = 'single';
 function getCalType() { return document.querySelector('input[name="calType"]:checked')?.value || 'solar'; }
+function getCalTypeForTarget(target) {
+  if (target === 'ghA') return document.querySelector('input[name="ghCalA"]:checked')?.value || 'solar';
+  if (target === 'ghB') return document.querySelector('input[name="ghCalB"]:checked')?.value || 'solar';
+  return getCalType();
+}
 function onCalTypeChange() {
   const isLunar = getCalType() === 'lunar';
-  const leapWrap = document.getElementById('leapWrap');
-  const chkLeap = document.getElementById('chkLeap');
-  chkLeap.disabled = !isLunar;
-  leapWrap.classList.toggle('disabled', !isLunar);
-  if (!isLunar) chkLeap.checked = false;
-  document.getElementById('dateModalTitle').textContent = isLunar ? '생년월일 선택 (음력)' : '생년월일 선택 (양력)';
+  document.getElementById('chkLeap').disabled = !isLunar;
+  document.getElementById('leapWrap').classList.toggle('disabled', !isLunar);
+  if (!isLunar) document.getElementById('chkLeap').checked = false;
+}
+function onGhCalChange(side) {
+  const isLunar = document.querySelector(`input[name="ghCal${side}"]:checked`)?.value === 'lunar';
+  document.getElementById(`ghLeap${side}`).disabled = !isLunar;
+  document.getElementById(`ghLeapWrap${side}`).classList.toggle('disabled', !isLunar);
+  if (!isLunar) document.getElementById(`ghLeap${side}`).checked = false;
 }
 function initDateSelectors() {
-  const ySel = document.getElementById('calYear');
-  const mSel = document.getElementById('calMonth');
   const curY = new Date().getFullYear();
-  let yHtml = '';
-  for (let y = curY + 5; y >= 1920; y--) yHtml += `<option value="${y}">${y}년</option>`;
-  ySel.innerHTML = yHtml;
-  let mHtml = '';
-  for (let m = 1; m <= 12; m++) mHtml += `<option value="${m}">${m}월</option>`;
-  mSel.innerHTML = mHtml;
+  let yHtml = ''; for (let y = curY + 5; y >= 1920; y--) yHtml += `<option value="${y}">${y}년</option>`;
+  document.getElementById('calYear').innerHTML = yHtml;
+  let mHtml = ''; for (let m = 1; m <= 12; m++) mHtml += `<option value="${m}">${m}월</option>`;
+  document.getElementById('calMonth').innerHTML = mHtml;
 }
-function openDateModal() {
-  const isLunar = getCalType() === 'lunar';
+function openDateModal(target='single') {
+  currentDateTarget = target;
+  const isLunar = getCalTypeForTarget(target) === 'lunar';
   document.getElementById('dateModalTitle').textContent = isLunar ? '생년월일 선택 (음력)' : '생년월일 선택 (양력)';
-  const val = document.getElementById('inDate').value;
+  const inputId = target === 'ghA' ? 'ghDateA' : target === 'ghB' ? 'ghDateB' : 'inDate';
+  const val = document.getElementById(inputId).value;
   let y = 1995, m = 1;
   if (val) { const parts = val.split('-').map(Number); y = parts[0]; m = parts[1]; }
   document.getElementById('calYear').value = y;
@@ -949,36 +1184,49 @@ function openDateModal() {
 }
 function closeDateModal() { document.getElementById('dateModal').classList.remove('open'); }
 function renderCalendarGrid() {
-  const y = Number(document.getElementById('calYear').value);
-  const m = Number(document.getElementById('calMonth').value);
-  const curVal = document.getElementById('inDate').value;
-  const isLunar = getCalType() === 'lunar';
+  const y = Number(document.getElementById('calYear').value), m = Number(document.getElementById('calMonth').value);
+  const inputId = currentDateTarget === 'ghA' ? 'ghDateA' : currentDateTarget === 'ghB' ? 'ghDateB' : 'inDate';
+  const curVal = document.getElementById(inputId).value;
+  const isLunar = getCalTypeForTarget(currentDateTarget) === 'lunar';
   const firstDay = isLunar ? 0 : new Date(y, m - 1, 1).getDay();
   const daysInMonth = isLunar ? 30 : new Date(y, m, 0).getDate();
   let html = '';
   for (let i = 0; i < firstDay; i++) html += `<div class="cal-day empty"></div>`;
   for (let d = 1; d <= daysInMonth; d++) {
     const iso = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const sel = iso === curVal ? 'selected' : '';
-    html += `<button type="button" class="cal-day ${sel}" onclick="pickDate('${iso}')">${d}</button>`;
+    html += `<button type="button" class="cal-day ${iso === curVal ? 'selected' : ''}" onclick="pickDate('${iso}')">${d}</button>`;
   }
   document.getElementById('calGrid').innerHTML = html;
 }
 function pickDate(iso) {
-  document.getElementById('inDate').value = iso;
   const [y, m, d] = iso.split('-');
-  const tag = getCalType() === 'lunar' ? (document.getElementById('chkLeap').checked ? '(음·윤) ' : '(음) ') : '(양) ';
-  document.getElementById('dateTriggerText').textContent = `${tag}${y}년 ${m}월 ${d}일`;
-  document.getElementById('dateTriggerBtn').classList.remove('empty');
+  const isLunar = getCalTypeForTarget(currentDateTarget) === 'lunar';
+  const leapId = currentDateTarget === 'ghA' ? 'ghLeapA' : currentDateTarget === 'ghB' ? 'ghLeapB' : 'chkLeap';
+  const tag = isLunar ? (document.getElementById(leapId).checked ? '(음·윤) ' : '(음) ') : '(양) ';
+  if (currentDateTarget === 'ghA') {
+    document.getElementById('ghDateA').value = iso;
+    document.getElementById('ghDateTxtA').textContent = `${tag}${y}년 ${m}월 ${d}일`;
+    document.getElementById('ghDateBtnA').classList.remove('empty');
+  } else if (currentDateTarget === 'ghB') {
+    document.getElementById('ghDateB').value = iso;
+    document.getElementById('ghDateTxtB').textContent = `${tag}${y}년 ${m}월 ${d}일`;
+    document.getElementById('ghDateBtnB').classList.remove('empty');
+  } else {
+    document.getElementById('inDate').value = iso;
+    document.getElementById('dateTriggerText').textContent = `${tag}${y}년 ${m}월 ${d}일`;
+    document.getElementById('dateTriggerBtn').classList.remove('empty');
+  }
   closeDateModal();
 }
 
 let tempHour = 12, tempMin = 0;
-function openTimeModal() {
-  if (document.getElementById('chkUnknown').checked) return;
-  const val = document.getElementById('inTime').value;
-  if (val) { const [h, m] = val.split(':').map(Number); tempHour = h; tempMin = m; }
-  else { tempHour = 12; tempMin = 0; }
+function openTimeModal(target='single') {
+  currentTimeTarget = target;
+  const unkId = target === 'ghA' ? 'ghUnkA' : target === 'ghB' ? 'ghUnkB' : 'chkUnknown';
+  if (document.getElementById(unkId).checked) return;
+  const timeId = target === 'ghA' ? 'ghTimeA' : target === 'ghB' ? 'ghTimeB' : 'inTime';
+  const val = document.getElementById(timeId).value;
+  if (val) { [tempHour, tempMin] = val.split(':').map(Number); } else { tempHour = 12; tempMin = 0; }
   renderTimeLists();
   document.getElementById('timeModal').classList.add('open');
   setTimeout(() => {
@@ -988,123 +1236,48 @@ function openTimeModal() {
 }
 function closeTimeModal() { document.getElementById('timeModal').classList.remove('open'); }
 function renderTimeLists() {
-  let hHtml = '';
-  for (let h = 0; h < 24; h++) {
-    const label = `${String(h).padStart(2,'0')}시`;
-    hHtml += `<button type="button" class="time-opt ${h===tempHour?'selected':''}" onclick="selectTempHour(${h})">${label}</button>`;
-  }
+  let hHtml = ''; for (let h = 0; h < 24; h++) hHtml += `<button type="button" class="time-opt ${h===tempHour?'selected':''}" onclick="tempHour=${h}; renderTimeLists()">${String(h).padStart(2,'0')}시</button>`;
   document.getElementById('timeHourList').innerHTML = hHtml;
-  let mHtml = '';
-  for (let m = 0; m < 60; m++) {
-    const label = `${String(m).padStart(2,'0')}분`;
-    mHtml += `<button type="button" class="time-opt ${m===tempMin?'selected':''}" onclick="selectTempMin(${m})">${label}</button>`;
-  }
+  let mHtml = ''; for (let m = 0; m < 60; m++) mHtml += `<button type="button" class="time-opt ${m===tempMin?'selected':''}" onclick="tempMin=${m}; renderTimeLists()">${String(m).padStart(2,'0')}분</button>`;
   document.getElementById('timeMinList').innerHTML = mHtml;
 }
-function selectTempHour(h) { tempHour = h; renderTimeLists(); }
-function selectTempMin(m) { tempMin = m; renderTimeLists(); }
 function confirmTimeSelection() {
   const val = `${String(tempHour).padStart(2,'0')}:${String(tempMin).padStart(2,'0')}`;
-  document.getElementById('inTime').value = val;
-  document.getElementById('timeTriggerText').textContent = val;
-  document.getElementById('timeTriggerBtn').classList.remove('empty');
+  if (currentTimeTarget === 'ghA') {
+    document.getElementById('ghTimeA').value = val; document.getElementById('ghTimeTxtA').textContent = val; document.getElementById('ghTimeBtnA').classList.remove('empty');
+  } else if (currentTimeTarget === 'ghB') {
+    document.getElementById('ghTimeB').value = val; document.getElementById('ghTimeTxtB').textContent = val; document.getElementById('ghTimeBtnB').classList.remove('empty');
+  } else {
+    document.getElementById('inTime').value = val; document.getElementById('timeTriggerText').textContent = val; document.getElementById('timeTriggerBtn').classList.remove('empty');
+  }
   closeTimeModal();
 }
 
 async function copyChartImage() {
-  if (!currentSaju) return alert('먼저 생년월일을 입력하고 [만세력 보기 & 기본 분석]을 눌러주세요.');
-  const btn = document.getElementById('btnCopyImg');
-  const target = document.getElementById('captureArea');
+  if (!currentSaju) return alert('먼저 개인 만세력에서 [만세력 보기]를 눌러주세요.');
+  const btn = document.getElementById('btnCopyImg'), target = document.getElementById('captureArea');
   btn.disabled = true; btn.textContent = '⏳ 생성 중...';
-  const rows = target.querySelectorAll('.scroll-row');
-  const prevStyles = [];
+  const rows = target.querySelectorAll('.scroll-row'), prevStyles = [];
   rows.forEach(r => { prevStyles.push(r.style.cssText); r.style.overflowX = 'visible'; });
-
   try {
-    const bgColor = getComputedStyle(document.body).backgroundColor;
-    const canvas = await html2canvas(target, { backgroundColor: bgColor, scale: 2, useCORS: true, scrollX: 0, scrollY: -window.scrollY });
+    const canvas = await html2canvas(target, { backgroundColor: getComputedStyle(document.body).backgroundColor, scale: 2, useCORS: true, scrollX: 0, scrollY: -window.scrollY });
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
     if (navigator.clipboard && window.ClipboardItem && blob) {
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-      btn.textContent = '✅ 복사 완료!';
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); btn.textContent = '✅ 복사 완료!';
     } else {
-      const link = document.createElement('a');
-      link.download = `만세력_${currentSaju.name}_${currentSaju.nowYear}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      btn.textContent = '💾 저장 완료!';
+      const link = document.createElement('a'); link.download = `만세력_${currentSaju.name}.png`; link.href = canvas.toDataURL('image/png'); link.click(); btn.textContent = '💾 저장 완료!';
     }
-  } catch (e) {
-    try {
-      const canvas = await html2canvas(target, { backgroundColor: getComputedStyle(document.body).backgroundColor, scale: 2 });
-      const link = document.createElement('a');
-      link.download = `만세력_${currentSaju.name}_${currentSaju.nowYear}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      btn.textContent = '💾 저장 완료!';
-    } catch (err) {
-      alert('이미지 생성에 실패했습니다: ' + err.message);
-      btn.textContent = '📸 이미지 복사';
-    }
-  } finally {
-    rows.forEach((r, idx) => { r.style.cssText = prevStyles[idx]; });
-    setTimeout(() => { btn.disabled = false; btn.textContent = '📸 이미지 복사'; }, 1800);
-  }
-}
-
-function getSajuHanjaTitle() {
-  const s = currentSaju;
-  const hj = (p) => p ? `${GAN[p.g]}${JI[p.j]}` : '未詳';
-  const timePart = s.hourP ? `, ${hj(s.hourP)}時` : '';
-  return `${s.name}님 사주 및 3년 운의 흐름 (사주명세: ${hj(s.yearP)}年, ${hj(s.monthP)}月, ${hj(s.dayP)}日${timePart})`;
-}
-
-async function copyAiReportText() {
-  if (!aiReportData) return alert('먼저 [✨ 상세 분석 리포트 생성]을 눌러 리포트를 생성해 주세요.');
-  const s = currentSaju;
-  const notice = s.isUnknown
-    ? `\n※ 본 리포트는 태어난 시간을 제외한 3주 6자를 바탕으로 분석되었습니다. 시주(時柱)가 누락되어 4주 8자 전체 분석 대비 일부 정확도가 부족할 수 있음을 미리 양해 부탁드립니다.\n`
-    : '';
-  const text = `${getSajuHanjaTitle()}${notice}
-
-1. 사주 오행 풀이
-[목:${s.counts.wood}, 화:${s.counts.fire}, 토:${s.counts.earth}, 금:${s.counts.metal}, 수:${s.counts.water}]
-${aiReportData.wonkuk}
-
-2. 신살 풀이 및 생애 주기운
-${aiReportData.sinsal}
-
-3. 대운 주기
-${aiReportData.lifecycle}
-
-4. 2027년 세운 및 월운
-${aiReportData.year2027}
-
-5. 2028년 운의 흐름
-${aiReportData.year2028}
-
-6. 2029년 운의 흐름
-${aiReportData.year2029}`;
-  try {
-    await navigator.clipboard.writeText(text);
-    const btn = document.getElementById('btnCopyAi');
-    btn.textContent = '✅ 복사됨!';
-    setTimeout(() => { btn.textContent = '📋 리포트 복사'; }, 1500);
-  } catch (e) {
-    alert('복사 권한이 없습니다. 텍스트를 직접 선택해 복사해 주세요.');
-  }
+  } catch (e) { alert('이미지 생성에 실패했습니다: ' + e.message); btn.textContent = '📸 이미지 복사'; }
+  finally { rows.forEach((r, idx) => { r.style.cssText = prevStyles[idx]; }); setTimeout(() => { btn.disabled = false; btn.textContent = '📸 이미지 복사'; }, 1800); }
 }
 
 function toggleThemePopover() { document.getElementById('themePopover').classList.toggle('open'); }
 function setTheme(t, label) {
-  document.body.setAttribute('data-theme', t);
-  document.getElementById('themeCurName').textContent = label;
+  document.body.setAttribute('data-theme', t); document.getElementById('themeCurName').textContent = label;
   document.querySelectorAll('.t-opt').forEach(b => b.classList.toggle('active', b.dataset.t === t));
   document.getElementById('themePopover').classList.remove('open');
 }
-document.addEventListener('click', (e) => {
-  if (!e.target.closest('.theme-picker-wrap')) document.getElementById('themePopover')?.classList.remove('open');
-});
+document.addEventListener('click', (e) => { if (!e.target.closest('.theme-picker-wrap')) document.getElementById('themePopover')?.classList.remove('open'); });
 function toggleMode() {
   const isDark = document.body.getAttribute('data-mode') === 'dark';
   document.body.setAttribute('data-mode', isDark ? 'light' : 'dark');
@@ -1113,52 +1286,24 @@ function toggleMode() {
 function toggleUnknownTime() { document.getElementById('timeTriggerBtn').disabled = document.getElementById('chkUnknown').checked; }
 function toggleApiPanel() { document.getElementById('apiPanel').classList.toggle('open'); }
 function saveApiKey() {
-  const key = document.getElementById('apiKeyInput').value.trim();
-  const model = document.getElementById('modelSelect').value;
-  if (key) {
-    localStorage.setItem('gemini_api_key', key);
-    localStorage.setItem('gemini_model', model);
-    document.getElementById('apiBadge').textContent = '연결됨';
-    document.getElementById('apiStatus').textContent = '저장 완료! 이제 [✨ 상세 분석 리포트 생성] 버튼을 누를 수 있습니다.';
-  } else {
-    localStorage.removeItem('gemini_api_key');
-    document.getElementById('apiBadge').textContent = '미설정';
-    document.getElementById('apiStatus').textContent = 'API 키가 삭제되었습니다.';
-  }
+  const key = document.getElementById('apiKeyInput').value.trim(), model = document.getElementById('modelSelect').value;
+  if (key) { localStorage.setItem('gemini_api_key', key); localStorage.setItem('gemini_model', model); document.getElementById('apiBadge').textContent = '연결됨'; document.getElementById('apiStatus').textContent = '저장 완료!'; }
+  else { localStorage.removeItem('gemini_api_key'); document.getElementById('apiBadge').textContent = '미설정'; document.getElementById('apiStatus').textContent = '삭제됨'; }
 }
 function loadApiSettings() {
-  const k = localStorage.getItem('gemini_api_key') || '';
-  const m = localStorage.getItem('gemini_model') || 'gemini-3.5-flash-lite';
-  document.getElementById('apiKeyInput').value = k;
-  document.getElementById('modelSelect').value = m;
+  const k = localStorage.getItem('gemini_api_key') || '', m = localStorage.getItem('gemini_model') || 'gemini-3.5-flash-lite';
+  document.getElementById('apiKeyInput').value = k; document.getElementById('modelSelect').value = m;
   document.getElementById('apiBadge').textContent = k ? '연결됨' : '미설정';
 }
 
-function getDayGanJi(y, m, d) {
-  const anchor = Date.UTC(1996, 3, 21);
-  const target = Date.UTC(y, m - 1, d);
-  const diffDays = Math.round((target - anchor) / 86400000);
-  const g = ((4 + diffDays) % 10 + 10) % 10;
-  const j = ((0 + diffDays) % 12 + 12) % 12;
-  return { g, j };
-}
-
-let currentSaju = null;
-let currentTab = 0;
-let aiReportData = null;
-let selectedDaeunIdx = 0;
-let selectedSeunYear = null;
+/* ================= 개인 만세력 로직 ================= */
+let currentSaju = null, currentTab = 0, aiReportData = null, selectedDaeunIdx = 0, selectedSeunYear = null;
 
 function renderJijangganTable(cols, dayG) {
   const thHtml = cols.map(c => `<th>${c.label}${c.p ? ` (${JI[c.p.j]})` : ''}</th>`).join('');
   const tdHtml = cols.map(c => {
     if (!c.p) return `<td style="color:var(--text-muted);">-</td>`;
-    const jjList = JIJANGGAN[c.p.j] || [];
-    const items = jjList.map(gIdx => {
-      const el = GAN_EL[gIdx];
-      const god = getTenGod(dayG, el, GAN_YY[gIdx]);
-      return `<div class="jj-item"><span class="jj-hj jj-${el}">${GAN[gIdx]}</span><span class="jj-god">${god}</span></div>`;
-    }).join('');
+    const items = (JIJANGGAN[c.p.j] || []).map(gIdx => `<div class="jj-item"><span class="jj-hj jj-${GAN_EL[gIdx]}">${GAN[gIdx]}</span><span class="jj-god">${getTenGod(dayG, GAN_EL[gIdx], GAN_YY[gIdx])}</span></div>`).join('');
     return `<td>${items}</td>`;
   }).join('');
   document.getElementById('jijangTable').innerHTML = `<thead><tr>${thHtml}</tr></thead><tbody><tr>${tdHtml}</tr></tbody>`;
@@ -1166,13 +1311,8 @@ function renderJijangganTable(cols, dayG) {
 
 function buildMiniCardHtml(topLabel, g, j, isSelected, isCurrent, onClickAttr) {
   const s = currentSaju;
-  const gGod = getTenGod(s.dayP.g, GAN_EL[g], GAN_YY[g]);
-  const jGod = getTenGod(s.dayP.g, JI_EL[j], JI_YY[j]);
-  const unseong = get12Unseong(s.dayP.g, j);
-
   const ss = getCategorizedSinsal(g, j, s.dayP.g, s.dayP.j, s.yearP.j, s.monthP.j, s.gmPair, false, false, s.natJSet);
   const rels = getLuckRelationsGrouped(g, j);
-
   const items = [
     ...ss.s12.map(x => `<span class="mc-tag ${x.cls}">${x.t}</span>`),
     ...rels.hap.map(r => `<span class="mc-tag ${r.cls}">${r.t}</span>`),
@@ -1180,270 +1320,110 @@ function buildMiniCardHtml(topLabel, g, j, isSelected, isCurrent, onClickAttr) {
     ...ss.special.map(x => `<span class="mc-tag ${x.cls}">${x.t}</span>`),
     ...ss.good.map(x => `<span class="mc-tag good">${x.t}</span>`)
   ];
-
-  return `
-    <div class="mini-card ${isSelected ? 'active' : ''}" ${onClickAttr ? `onclick="${onClickAttr}"` : ''}>
-      <div class="mini-top">${topLabel}</div>
-      <div class="mini-god">${gGod}</div>
-      <div class="mini-hj el-${GAN_EL[g]}">${GAN[g]}</div>
-      <div class="mini-hj el-${JI_EL[j]}">${JI[j]}</div>
-      <div class="mini-god">${jGod}</div>
-      <div class="mini-unseong">${unseong}</div>
-      <div class="mc-list">${items.join('')}</div>
-      <div class="now-slot">${isCurrent ? '<span class="now-badge">현재</span>' : ''}</div>
-    </div>`;
+  return `<div class="mini-card ${isSelected ? 'active' : ''}" ${onClickAttr ? `onclick="${onClickAttr}"` : ''}>
+    <div class="mini-top">${topLabel}</div>
+    <div class="mini-god">${getTenGod(s.dayP.g, GAN_EL[g], GAN_YY[g])}</div>
+    <div class="mini-hj el-${GAN_EL[g]}">${GAN[g]}</div>
+    <div class="mini-hj el-${JI_EL[j]}">${JI[j]}</div>
+    <div class="mini-god">${getTenGod(s.dayP.g, JI_EL[j], JI_YY[j])}</div>
+    <div class="mini-unseong">${get12Unseong(s.dayP.g, j)}</div>
+    <div class="mc-list">${items.join('')}</div>
+    <div class="now-slot">${isCurrent ? '<span class="now-badge">현재</span>' : ''}</div>
+  </div>`;
 }
 
 function renderDaeunRow() {
-  const s = currentSaju;
-  let daeunHtml = '';
+  const s = currentSaju; let html = '';
   for (let i = 0; i < 10; i++) {
     const step = s.isForward ? (i + 1) : -(i + 1);
-    const dg = (s.monthP.g + step + 100) % 10;
-    const dj = (s.monthP.j + step + 120) % 12;
-    const age = s.daeunNum + i * 10;
-    const isCurrentAge = s.korAge >= age && s.korAge < age + 10;
-    const isSelected = i === selectedDaeunIdx;
-    daeunHtml += buildMiniCardHtml(`${age}세`, dg, dj, isSelected, isCurrentAge, `selectDaeun(${i})`);
+    const dg = (s.monthP.g + step + 100) % 10, dj = (s.monthP.j + step + 120) % 12, age = s.daeunNum + i * 10;
+    html += buildMiniCardHtml(`${age}세`, dg, dj, i === selectedDaeunIdx, s.korAge >= age && s.korAge < age + 10, `selectDaeun(${i})`);
   }
-  document.getElementById('daeunRow').innerHTML = daeunHtml;
+  document.getElementById('daeunRow').innerHTML = html;
 }
 function selectDaeun(idx) {
   selectedDaeunIdx = idx;
-  const s = currentSaju;
-  const startAge = s.daeunNum + idx * 10;
-  const startYear = s.y + startAge - 1;
-  if (s.nowYear >= startYear && s.nowYear <= startYear + 9) selectedSeunYear = s.nowYear;
-  else selectedSeunYear = startYear;
+  const s = currentSaju, startAge = s.daeunNum + idx * 10, startYear = s.y + startAge - 1;
+  selectedSeunYear = (s.nowYear >= startYear && s.nowYear <= startYear + 9) ? s.nowYear : startYear;
   renderDaeunRow(); renderSeunRow(); renderWolunRow();
 }
 function renderSeunRow() {
-  const s = currentSaju;
-  const startAge = s.daeunNum + selectedDaeunIdx * 10;
-  const startYear = s.y + startAge - 1;
-  const endYear = startYear + 9;
+  const s = currentSaju, startAge = s.daeunNum + selectedDaeunIdx * 10, startYear = s.y + startAge - 1, endYear = startYear + 9;
   document.getElementById('seunNowLabel').textContent = `${startAge}세~${startAge + 9}세 (${startYear}~${endYear}년)`;
-  let seunHtml = '';
-  for (let sy = startYear; sy <= endYear; sy++) {
-    const sg = ((sy - 4) % 10 + 10) % 10;
-    const sj = ((sy - 4) % 12 + 12) % 12;
-    seunHtml += buildMiniCardHtml(`${sy}`, sg, sj, sy === selectedSeunYear, sy === s.nowYear, `selectSeun(${sy})`);
-  }
-  document.getElementById('seunRow').innerHTML = seunHtml;
+  let html = '';
+  for (let sy = startYear; sy <= endYear; sy++) html += buildMiniCardHtml(`${sy}`, ((sy-4)%10+10)%10, ((sy-4)%12+12)%12, sy === selectedSeunYear, sy === s.nowYear, `selectSeun(${sy})`);
+  document.getElementById('seunRow').innerHTML = html;
 }
 function selectSeun(year) { selectedSeunYear = year; renderSeunRow(); renderWolunRow(); }
 function renderWolunRow() {
-  const s = currentSaju;
-  const targetYear = selectedSeunYear || s.nowYear;
-  const isTargetNowYear = targetYear === s.nowYear;
+  const s = currentSaju, targetYear = selectedSeunYear || s.nowYear, isTargetNowYear = targetYear === s.nowYear;
   document.getElementById('wolunTitle').textContent = `${targetYear}년 월운 (양력)`;
   document.getElementById('wolunNowLabel').textContent = isTargetNowYear ? `현재 ${s.nowMonth}월` : `${targetYear}년 선택됨`;
-  let wolunHtml = '';
-  const wStartG = ((targetYear - 4) % 5 * 2 + 2) % 10;
-  for (let wm = 1; wm <= 12; wm++) {
-    const wg = (wStartG + wm - 2 + 10) % 10;
-    const wj = (wm + 12) % 12;
-    const isNowMonth = isTargetNowYear && wm === s.nowMonth;
-    wolunHtml += buildMiniCardHtml(`${wm}월`, wg, wj, isNowMonth, isNowMonth, '');
-  }
-  document.getElementById('wolunRow').innerHTML = wolunHtml;
+  let html = ''; const wStartG = ((targetYear - 4) % 5 * 2 + 2) % 10;
+  for (let wm = 1; wm <= 12; wm++) html += buildMiniCardHtml(`${wm}월`, (wStartG+wm-2+10)%10, (wm+12)%12, isTargetNowYear && wm === s.nowMonth, isTargetNowYear && wm === s.nowMonth, '');
+  document.getElementById('wolunRow').innerHTML = html;
 }
 
 function calculateSaju() {
-  const name = document.getElementById('inName').value.trim() || '홍길동';
-  const gender = document.getElementById('inGender').value;
-  const myeongText = gender === 'M' ? '건명 (乾命)' : '곤명 (坤命)';
-  const dateVal = document.getElementById('inDate').value;
-  const timeVal = document.getElementById('inTime').value || '12:00';
-  const isUnknown = document.getElementById('chkUnknown').checked;
-  const useSolar = document.getElementById('chkSolar').checked;
-  const useSummer = document.getElementById('chkSummer').checked;
-  const useYaja = document.getElementById('chkYaja').checked;
-  const calType = getCalType();
-  const isLeap = document.getElementById('chkLeap').checked;
+  try {
+    currentSaju = computeSajuData({
+      name: document.getElementById('inName').value.trim() || '홍길동',
+      gender: document.getElementById('inGender').value,
+      dateVal: document.getElementById('inDate').value,
+      timeVal: document.getElementById('inTime').value || '12:00',
+      isUnknown: document.getElementById('chkUnknown').checked,
+      useSolar: document.getElementById('chkSolar').checked,
+      useSummer: document.getElementById('chkSummer').checked,
+      useYaja: document.getElementById('chkYaja').checked,
+      calType: getCalType(),
+      isLeap: document.getElementById('chkLeap').checked
+    });
+  } catch (e) { return alert(e.message); }
+  const s = currentSaju; aiReportData = null;
 
-  if (!dateVal) return alert('생년월일을 선택해 주세요.');
-  let [rawY, rawM, rawD] = dateVal.split('-').map(Number);
-  let [hh, mm] = timeVal.split(':').map(Number);
+  const hapHtml = s.relsGrouped.hap.length ? s.relsGrouped.hap.map(r => `<span class="rel-badge ${r.cls}">${r.t}</span>`).join('') : `<div class="rel-empty">없음</div>`;
+  const warnHtml = s.relsGrouped.warn.length ? s.relsGrouped.warn.map(r => `<span class="rel-badge warn">${r.t}</span>`).join('') : `<div class="rel-empty">없음</div>`;
+  document.getElementById('relBar').innerHTML = `<div class="rel-col"><div class="rel-col-title">합 (천간·육·삼·암)</div>${hapHtml}</div><div class="rel-col"><div class="rel-col-title">형·충·파·해·원진</div>${warnHtml}</div>`;
 
-  let y = rawY, m = rawM, d = rawD;
-  let lunarStr = '';
-  if (typeof KoreanLunarCalendar !== 'undefined') {
-    try {
-      const cal = new KoreanLunarCalendar();
-      if (calType === 'lunar') {
-        const ok = cal.setLunarDate(rawY, rawM, rawD, isLeap);
-        if (!ok) return alert('입력하신 음력 날짜가 올바르지 않습니다. (윤달 여부를 확인해 주세요)');
-        const sObj = cal.getSolarCalendar();
-        y = sObj.year; m = sObj.month; d = sObj.day;
-        lunarStr = ` / (음) ${rawY}년 ${String(rawM).padStart(2,'0')}월 ${String(rawD).padStart(2,'0')}일${isLeap ? ' (윤달)' : ''}`;
-      } else {
-        cal.setSolarDate(y, m, d);
-        const lObj = cal.getLunarCalendar();
-        lunarStr = ` / (음) ${lObj.year}년 ${String(lObj.month).padStart(2,'0')}월 ${String(lObj.day).padStart(2,'0')}일${lObj.intercalation ? ' (윤달)' : ''}`;
-      }
-    } catch (e) {
-      if (calType === 'lunar') return alert('음력 변환 중 오류가 발생했습니다. 인터넷 연결을 확인해 주세요.');
-    }
-  } else if (calType === 'lunar') {
-    return alert('음력 변환 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.');
-  }
-
-  const now = new Date();
-  const nowYear = now.getFullYear();
-  const nowMonth = now.getMonth() + 1;
-  const korAge = nowYear - y + 1;
-
-  const offsetMin = (useSolar ? 30 : 0) + (useSummer ? 60 : 0);
-  let totalMin = hh * 60 + mm - offsetMin;
-  let dayShift = 0;
-  if (totalMin < 0) { totalMin += 1440; dayShift = -1; }
-  const adjH = Math.floor(totalMin / 60);
-  const adjM = totalMin % 60;
-
-  let baseDate = new Date(Date.UTC(y, m - 1, d + dayShift));
-  let dayDate = new Date(Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), baseDate.getUTCDate()));
-  if (!isUnknown && adjH === 23 && !useYaja) dayDate.setUTCDate(dayDate.getUTCDate() + 1);
-  const dayP = getDayGanJi(dayDate.getUTCFullYear(), dayDate.getUTCMonth() + 1, dayDate.getUTCDate());
-
-  let sYear = y;
-  if (m < 2 || (m === 2 && d < 4)) sYear -= 1;
-  const yearG = ((sYear - 4) % 10 + 10) % 10;
-  const yearJ = ((sYear - 4) % 12 + 12) % 12;
-
-  let mOrder = m - 2;
-  if (d < JEOL_DAYS[m - 1]) mOrder -= 1;
-  mOrder = (mOrder + 12) % 12;
-  const monthJ = (mOrder + 2) % 12;
-  const monthGStart = ((yearG % 5) * 2 + 2) % 10;
-  const monthG = (monthGStart + mOrder) % 10;
-
-  let hourP = null;
-  if (!isUnknown) {
-    let hourJ = Math.floor((adjH + 1) / 2) % 12;
-    let hDayG = dayP.g;
-    if (adjH === 23 && useYaja) hDayG = (dayP.g + 1) % 10;
-    const hourGStart = (hDayG % 5) * 2;
-    hourP = { g: (hourGStart + hourJ) % 10, j: hourJ };
-  }
-
-  const isForward = (GAN_YY[yearG] === 1 && gender === 'M') || (GAN_YY[yearG] === 0 && gender === 'F');
-  const daeunNum = calcDaeunNumber(y, m, d, isForward);
-
-  const gmPair = getGongmang(dayP.g, dayP.j);
-  const gmText = `${JI_KR[gmPair[0]]}${JI_KR[gmPair[1]]}(${JI[gmPair[0]]}${JI[gmPair[1]]})`;
-
-  const counts = { wood:0, fire:0, earth:0, metal:0, water:0 };
-  const cols = [
-    { label: '시주', p: hourP },
-    { label: '일주', p: dayP, isDay: true },
-    { label: '월주', p: { g:monthG, j:monthJ } },
-    { label: '년주', p: { g:yearG, j:yearJ } }
-  ];
-  const natJSet = new Set(cols.filter(c => c.p !== null).map(c => c.p.j));
-
-  const relsGrouped = getRelationsGrouped(cols);
-  const hapHtml = relsGrouped.hap.length
-    ? relsGrouped.hap.map(r => `<span class="rel-badge ${r.cls}">${r.t}</span>`).join('')
-    : `<div class="rel-empty">없음</div>`;
-  const warnHtml = relsGrouped.warn.length
-    ? relsGrouped.warn.map(r => `<span class="rel-badge warn">${r.t}</span>`).join('')
-    : `<div class="rel-empty">없음</div>`;
-  document.getElementById('relBar').innerHTML = `
-    <div class="rel-col">
-      <div class="rel-col-title">합 (천간·육·삼·암)</div>
-      ${hapHtml}
-    </div>
-    <div class="rel-col">
-      <div class="rel-col-title">형·충·파·해·원진</div>
-      ${warnHtml}
+  document.getElementById('pillarGrid').innerHTML = s.cols.map(c => {
+    if (!c.p) return `<div class="pillar-col"><div class="p-label">${c.label}</div><div class="p-sub">-</div><div class="hanja-box empty">미상</div><div class="hanja-box empty">미상</div><div class="p-detail">3주 6자</div><div class="p-unseong">-</div><div class="p-napeum" style="border-color:var(--border); color:var(--text-muted);">-</div><div class="p-sinsal-list"><span class="ss-none">-</span></div></div>`;
+    const gEl = GAN_EL[c.p.g], jEl = JI_EL[c.p.j], np = getNapeum(c.p.g, c.p.j);
+    const ss = getCategorizedSinsal(c.p.g, c.p.j, s.dayP.g, s.dayP.j, s.yearP.j, s.monthP.j, s.gmPair, !!c.isDay, true, s.natJSet);
+    const ssListHtml = [...ss.s12, ...ss.special, ...ss.good].map(x => `<span class="ss-tag ${x.cls}">${x.t}</span>`).join('') || `<span class="ss-none">-</span>`;
+    return `<div class="pillar-col">
+      <div class="p-label">${c.label} (${GAN_KR[c.p.g]}${JI_KR[c.p.j]})</div>
+      <div class="p-sub ${c.isDay ? 'day-master' : ''}">${c.isDay ? '일간(나)' : getTenGod(s.dayP.g, gEl, GAN_YY[c.p.g])}</div>
+      <div class="hanja-box el-${gEl}">${GAN[c.p.g]}</div>
+      <div class="hanja-box el-${jEl}">${JI[c.p.j]}</div>
+      <div class="p-detail">${getTenGod(s.dayP.g, jEl, JI_YY[c.p.j])}</div>
+      <div class="p-unseong">${get12Unseong(s.dayP.g, c.p.j)}</div>
+      <div class="p-napeum el-${getNapeumElement(np)}">${np}</div>
+      <div class="p-sinsal-list">${ssListHtml}</div>
     </div>`;
+  }).join('');
 
-  let gridHtml = '';
-  cols.forEach(c => {
-    if (!c.p) {
-      gridHtml += `
-        <div class="pillar-col">
-          <div class="p-label">${c.label}</div>
-          <div class="p-sub">-</div>
-          <div class="hanja-box empty">미상</div>
-          <div class="hanja-box empty">미상</div>
-          <div class="p-detail">3주 6자</div>
-          <div class="p-unseong">-</div>
-          <div class="p-napeum" style="border-color:var(--border); color:var(--text-muted);">-</div>
-          <div class="p-sinsal-list"><span class="ss-none">-</span></div>
-        </div>`;
-    } else {
-      const gEl = GAN_EL[c.p.g], jEl = JI_EL[c.p.j];
-      counts[gEl]++; counts[jEl]++;
-      const gGod = c.isDay ? '일간(나)' : getTenGod(dayP.g, gEl, GAN_YY[c.p.g]);
-      const jGod = getTenGod(dayP.g, jEl, JI_YY[c.p.j]);
-      const unseong = get12Unseong(dayP.g, c.p.j);
-      const napeum = getNapeum(c.p.g, c.p.j);
-      const npEl = getNapeumElement(napeum);
-
-      const ss = getCategorizedSinsal(c.p.g, c.p.j, dayP.g, dayP.j, yearJ, monthJ, gmPair, !!c.isDay, true, natJSet);
-      const allSs = [...ss.s12, ...ss.special, ...ss.good];
-      const ssListHtml = allSs.length
-        ? allSs.map(x => `<span class="ss-tag ${x.cls}">${x.t}</span>`).join('')
-        : `<span class="ss-none">-</span>`;
-
-      gridHtml += `
-        <div class="pillar-col">
-          <div class="p-label">${c.label} (${GAN_KR[c.p.g]}${JI_KR[c.p.j]})</div>
-          <div class="p-sub ${c.isDay ? 'day-master' : ''}">${gGod}</div>
-          <div class="hanja-box el-${gEl}">${GAN[c.p.g]}</div>
-          <div class="hanja-box el-${jEl}">${JI[c.p.j]}</div>
-          <div class="p-detail">${jGod}</div>
-          <div class="p-unseong">${unseong}</div>
-          <div class="p-napeum el-${npEl}">${napeum}</div>
-          <div class="p-sinsal-list">${ssListHtml}</div>
-        </div>`;
-    }
-  });
-
-  currentSaju = {
-    name, gender: gender === 'M' ? '남자' : '여자', myeongText, korAge, nowYear, nowMonth,
-    y, m, d, hh, mm, adjH, adjM, isUnknown, useSolar, useSummer, useYaja, lunarStr,
-    yearP: { g:yearG, j:yearJ }, monthP: { g:monthG, j:monthJ }, dayP, hourP,
-    isForward, daeunNum, counts, gmPair, gmText, natJSet,
-    rels: [...relsGrouped.hap.map(r => r.t), ...relsGrouped.warn.map(r => r.t)]
-  };
-  aiReportData = null;
-
-  document.getElementById('outName').textContent = name;
-  document.getElementById('outMyeong').textContent = myeongText;
-  document.getElementById('outAge').textContent = `연제 ${korAge}세`;
-  document.getElementById('outMeta').textContent =
-    `(양) ${y}년 ${String(m).padStart(2,'0')}월 ${String(d).padStart(2,'0')}일${lunarStr} ${isUnknown ? '· 시간 모름 (3주 6자)' : `· ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`}`;
-  document.getElementById('outDaeunInfo').textContent = `대운수 ${daeunNum} (${isForward ? '순행' : '역행'})`;
-  document.getElementById('outAdjustNote').textContent = isUnknown ? '3주 6자 기준' : `보정시각 ${String(adjH).padStart(2,'0')}:${String(adjM).padStart(2,'0')} 기준`;
-  document.getElementById('pillarGrid').innerHTML = gridHtml;
-  renderJijangganTable(cols, dayP.g);
-
-  document.getElementById('gmSummary').innerHTML = `<span><strong>공망 (空亡):</strong> ${gmText}</span><span style="font-size:11px;">일주 기준</span>`;
+  document.getElementById('outName').textContent = s.name;
+  document.getElementById('outMyeong').textContent = s.myeongText;
+  document.getElementById('outAge').textContent = `연제 ${s.korAge}세`;
+  document.getElementById('outMeta').textContent = `(양) ${s.y}년 ${String(s.m).padStart(2,'0')}월 ${String(s.d).padStart(2,'0')}일${s.lunarStr} ${s.isUnknown ? '· 시간 모름 (3주 6자)' : `· ${String(s.hh).padStart(2,'0')}:${String(s.mm).padStart(2,'0')}`}`;
+  document.getElementById('outDaeunInfo').textContent = `대운수 ${s.daeunNum} (${s.isForward ? '순행' : '역행'})`;
+  document.getElementById('outAdjustNote').textContent = s.isUnknown ? '3주 6자 기준' : `보정시각 ${String(s.adjH).padStart(2,'0')}:${String(s.adjM).padStart(2,'0')} 기준`;
+  renderJijangganTable(s.cols, s.dayP.g);
+  document.getElementById('gmSummary').innerHTML = `<span><strong>공망 (空亡):</strong> ${s.gmText}</span><span style="font-size:11px;">일주 기준</span>`;
   document.getElementById('ohengBar').innerHTML = `
-    <div class="oheng-item"><span style="background:var(--wood-bd)"></span>목 ${counts.wood}</div>
-    <div class="oheng-item"><span style="background:var(--fire-bd)"></span>화 ${counts.fire}</div>
-    <div class="oheng-item"><span style="background:var(--earth-bd)"></span>토 ${counts.earth}</div>
-    <div class="oheng-item"><span style="background:var(--metal-bg)"></span>금 ${counts.metal}</div>
-    <div class="oheng-item"><span style="background:var(--water-bg)"></span>수 ${counts.water}</div>
-  `;
+    <div class="oheng-item"><span style="background:var(--wood-bd)"></span>목 ${s.counts.wood}</div>
+    <div class="oheng-item"><span style="background:var(--fire-bd)"></span>화 ${s.counts.fire}</div>
+    <div class="oheng-item"><span style="background:var(--earth-bd)"></span>토 ${s.counts.earth}</div>
+    <div class="oheng-item"><span style="background:var(--metal-bg)"></span>금 ${s.counts.metal}</div>
+    <div class="oheng-item"><span style="background:var(--water-bg)"></span>수 ${s.counts.water}</div>`;
 
-  let defaultIdx = 0;
-  for (let i = 0; i < 10; i++) {
-    const age = daeunNum + i * 10;
-    if (korAge >= age && korAge < age + 10) { defaultIdx = i; break; }
-  }
+  let defaultIdx = 0; for (let i = 0; i < 10; i++) { const age = s.daeunNum + i * 10; if (s.korAge >= age && s.korAge < age + 10) { defaultIdx = i; break; } }
   selectDaeun(defaultIdx);
-
-  // 계산 완료 후 결과 영역 표시
   document.getElementById('resultSection').classList.add('visible');
   renderReport(currentTab);
 }
 
-function buildSajuSummaryText() {
-  const s = currentSaju;
+function buildSajuSummaryText(s) {
   const pStr = (p) => p ? `${GAN_KR[p.g]}${JI_KR[p.j]}(${GAN[p.g]}${JI[p.j]}, ${getNapeum(p.g,p.j)}, ${get12Unseong(s.dayP.g,p.j)})` : '미상(3주 6자)';
   return `이름: ${s.name}, 구분: ${s.myeongText}, 연제(나이): ${s.korAge}세
 생년월일: 양력 ${s.y}-${s.m}-${s.d}${s.lunarStr || ''} ${s.isUnknown ? '시간 미상' : `${s.hh}:${s.mm} (보정 ${s.adjH}:${s.adjM})`}
@@ -1455,332 +1435,224 @@ function buildSajuSummaryText() {
 }
 
 async function callGemini(promptText, expectJson = false) {
-  const apiKey = localStorage.getItem('gemini_api_key');
-  const model = localStorage.getItem('gemini_model') || 'gemini-3.5-flash-lite';
-  if (!apiKey) {
-    document.getElementById('apiPanel').classList.add('open');
-    throw new Error('먼저 상단 [⚙️ API]에서 Gemini API 키를 입력·저장해 주세요.');
-  }
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const body = {
-    contents: [{ parts: [{ text: promptText }] }],
-    generationConfig: expectJson ? { responseMimeType: 'application/json' } : {}
-  };
-  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  if (!res.ok) { const errText = await res.text(); throw new Error(`API 오류 (${res.status}): ${errText.slice(0, 120)}`); }
-  const data = await res.json();
-  return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  const apiKey = localStorage.getItem('gemini_api_key'), model = localStorage.getItem('gemini_model') || 'gemini-3.5-flash-lite';
+  if (!apiKey) { document.getElementById('apiPanel').classList.add('open'); throw new Error('먼저 상단 [⚙️ API]에서 Gemini API 키를 입력·저장해 주세요.'); }
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }], generationConfig: expectJson ? { responseMimeType: 'application/json' } : {} })
+  });
+  if (!res.ok) throw new Error(`API 오류 (${res.status}): ${(await res.text()).slice(0, 120)}`);
+  return (await res.json()).candidates?.[0]?.content?.parts?.[0]?.text || '';
 }
 
-// 사주분석2027 스킬 규격 반영 프롬프트
+function getSajuHanjaTitle() {
+  const s = currentSaju, hj = (p) => p ? `${GAN[p.g]}${JI[p.j]}` : '未詳';
+  return `${s.name}님 사주 및 3년 운의 흐름 (사주명세: ${hj(s.yearP)}年, ${hj(s.monthP)}月, ${hj(s.dayP)}日${s.hourP ? `, ${hj(s.hourP)}時` : ''})`;
+}
+
 async function generateAiReport() {
-  if (!currentSaju) return alert('먼저 생년월일을 입력하고 [만세력 보기 & 기본 분석]을 눌러주세요.');
-  const btn = document.getElementById('btnGenAi');
-  btn.disabled = true; btn.textContent = '⏳ 분석 중...';
+  if (!currentSaju) return alert('먼저 [만세력 보기]를 눌러주세요.');
+  const btn = document.getElementById('btnGenAi'); btn.disabled = true; btn.textContent = '⏳ 분석 중...';
   try {
     const prompt = `당신은 명리학과 비즈니스 컨설팅에 정통한 인간 전문가입니다.
-아래 확정된 만세력 데이터만 기준으로 아첨 없이 진실되고 논리적으로 분석하여 정중한 비즈니스 컨설팅 리포트 문체로 작성하세요.
-
-[작성 규칙]
-1. 본문에 'AI', 'Gamma AI', '인공지능', '언어모델', '프롬프트', '개운', '의뢰인'이라는 단어를 절대 사용하지 마세요. 이름은 '${currentSaju.name}'을 그대로 사용하세요.
-2. 여는 글, 중간 요약, 맺음말을 임의로 넣지 마세요.
-3. 없는 글자나 신살을 지어내지 마세요.
-4. 각 항목은 프레젠테이션 슬라이드 한 장을 채울 수 있도록 풍성하고 근거 중심으로 서술하세요.
-
+아래 확정된 만세력 데이터만 기준으로 아첨 없이 진실되고 논리적으로 작성하세요.
+규칙: 'AI', 'Gamma AI', '인공지능', '언어모델', '프롬프트', '개운', '의뢰인' 단어 금지. '${currentSaju.name}' 호칭 사용. 여는 글·맺음말 금지.
 [만세력 데이터]
-${buildSajuSummaryText()}
+${buildSajuSummaryText(currentSaju)}
 
 반드시 아래 JSON 형식으로만 응답하세요:
 {
-  "wonkuk": "천간지지로 본 음양 및 오행 비중 심층 분석, 일주 중심의 심층 성향 및 운명적 특징 상세 풀이",
-  "sinsal": "사주 내 주요 신살의 작용을 먼저 설명하고, 반드시 아래 4개 소제목을 포함해 상세히 기술:\\n[초년운]: 환경과 학업, 성장의 특징\\n[청년운]: 독립, 연애, 진로 및 사회 진출의 특징\\n[장년운]: 사회적 활동, 직업적 성취, 재물의 흐름\\n[노년운]: 인생 후반기의 안정, 결실, 건강 흐름",
-  "lifecycle": "현재 지나고 있는 대운의 흐름과 다가오는 변화의 핵심 포인트 분석",
-  "year2027": "2027년 정미(丁未)년 전체 흐름 및 특징, 상반기/하반기 월별 상세 흐름과 대응 전략",
-  "year2028": "2028년 무신(戊申)년 전체 흐름 및 특징, 상반기/하반기 상세 분석 및 비즈니스 포인트",
-  "year2029": "2029년 기유(己酉)년 전체 흐름 및 특징, 상반기/하반기 상세 분석 및 비즈니스 포인트"
+  "wonkuk": "천간지지 음양 및 오행 비중 심층 분석, 일주 중심의 성향 및 특징",
+  "sinsal": "주요 신살 작용 및 아래 4개 소제목 상세 기술:\\n[초년운]: ...\\n[청년운]: ...\\n[장년운]: ...\\n[노년운]: ...",
+  "lifecycle": "현재 대운의 흐름과 다가오는 변화의 핵심 포인트",
+  "year2027": "2027년 정미(丁未)년 전체 흐름, 상/하반기 월별 흐름과 대응 전략",
+  "year2028": "2028년 무신(戊申)년 전체 흐름, 상/하반기 분석 및 비즈니스 포인트",
+  "year2029": "2029년 기유(己酉)년 전체 흐름, 상/하반기 분석 및 비즈니스 포인트"
 }`;
-    const raw = await callGemini(prompt, true);
-    aiReportData = JSON.parse(raw);
-    renderReport(currentTab);
-    btn.textContent = '✅ 리포트 생성 완료 (다시 생성)';
-  } catch (e) {
-    alert(e.message);
-    btn.textContent = '✨ 상세 분석 리포트 생성';
-  } finally { btn.disabled = false; }
+    aiReportData = JSON.parse(await callGemini(prompt, true));
+    renderReport(currentTab); btn.textContent = '✅ 리포트 생성 완료 (다시 생성)';
+  } catch (e) { alert(e.message); btn.textContent = '✨ 상세 분석 리포트 생성'; }
+  finally { btn.disabled = false; }
+}
+
+async function copyAiReportText() {
+  if (!aiReportData) return alert('먼저 리포트를 생성해 주세요.');
+  const s = currentSaju;
+  const notice = s.isUnknown ? `\n※ 본 리포트는 태어난 시간을 제외한 3주 6자를 바탕으로 분석되었습니다.\n` : '';
+  const text = `${getSajuHanjaTitle()}${notice}\n\n1. 사주 오행 풀이\n[목:${s.counts.wood}, 화:${s.counts.fire}, 토:${s.counts.earth}, 금:${s.counts.metal}, 수:${s.counts.water}]\n${aiReportData.wonkuk}\n\n2. 신살 풀이 및 생애 주기운\n${aiReportData.sinsal}\n\n3. 대운 주기\n${aiReportData.lifecycle}\n\n4. 2027년 세운 및 월운\n${aiReportData.year2027}\n\n5. 2028년 운의 흐름\n${aiReportData.year2028}\n\n6. 2029년 운의 흐름\n${aiReportData.year2029}`;
+  try { await navigator.clipboard.writeText(text); alert('리포트가 복사되었습니다.'); } catch (e) { alert('복사 실패'); }
 }
 
 async function askCustomQuestion(qText) {
-  if (!currentSaju) return alert('먼저 생년월일을 입력하고 [만세력 보기 & 기본 분석]을 눌러주세요.');
-  const q = (qText || document.getElementById('qaInput')?.value || '').trim();
-  if (!q) return;
+  if (!currentSaju) return;
+  const q = (qText || document.getElementById('qaInput')?.value || '').trim(); if (!q) return;
   const box = document.getElementById('qaAnswerBox');
-  if (box) box.innerHTML = `<div class="report-section"><h4>추가항목: ${q}</h4>⏳ 명리학적 근거를 바탕으로 분석을 작성 중입니다...</div>`;
+  box.innerHTML = `<div class="report-section"><h4>추가항목: ${q}</h4>⏳ 분석 작성 중...</div>`;
   try {
-    const prompt = `당신은 명리학과 비즈니스 컨설팅 전문가입니다. 'AI', '개운', '의뢰인' 단어를 사용하지 말고, '${currentSaju.name}'님 호칭을 사용하세요. 아래 사주 데이터를 바탕으로 주제에 대해 근거를 들어 상세하고 냉철하게 분석하세요.
-[만세력 데이터]
-${buildSajuSummaryText()}
-[추가항목 주제]
-${q}`;
-    const ans = await callGemini(prompt, false);
-    if (box) box.innerHTML = `<div class="report-section"><h4>7. 추가항목: ${q}</h4>${ans}</div>`;
-  } catch (e) {
-    if (box) box.innerHTML = `<div class="report-section"><h4>안내</h4>${e.message}</div>`;
-  }
+    const ans = await callGemini(`명리학 전문가로서 'AI', '개운', '의뢰인' 없이 '${currentSaju.name}'님 호칭으로 냉철하게 분석하세요.\n${buildSajuSummaryText(currentSaju)}\n[주제]: ${q}`, false);
+    box.innerHTML = `<div class="report-section"><h4>7. 추가항목: ${q}</h4>${ans}</div>`;
+  } catch (e) { box.innerHTML = `<div class="report-section"><h4>안내</h4>${e.message}</div>`; }
 }
 
 const GAEUN_PARTS = [
-  {
-    title: '<파트 1> 사주에서 치성교화로 넘어가기전에 깔아두는교화.',
-    text: `아 근데 제가 사주는 많이 봐드리긴하는데요
-개운법까지는 잘 이야기 하지는 않긴한데요.
-혹시 개운법 들어본적있으세요?
-
-개명하거나 금이 없으면 금을 차고 다닌다거나 수가 없으면
-물가에 산다던지
-유퀴즈에 유명한 역술가 나와서 관악산에 가면 개운이 된다고 해서
-그뒤로 관악산에 사람들 진짜 많이 가더라고요.
-
-근데 꼭 그런방법을 추천드리지는 않아요.
-왜냐면 하는거 대비 좀 미미하긴해요.
-저도 확실한거 아니면 말씀안드리긴하는에요.
-
-혹시 개운법 하나 들어보실래요?`
-  },
-  {
-    title: '<파트2>',
-    text: `아 혹~시!
-시청역쪽에 덕수궁있는거 아시나요?
-그앞에 웨스틴 조선호텔이 있습니다.
-
-그터가 환구단이라는터인데요
-1899년도에 고종이 처음 대한제국을 선언했던 곳인데요
-
-왜 이야기를 하냐면
-한 국가도 국운이라는게 있어서
-국운이 다하면 나라는 망한다고
-해요.
-
-조선왕조는 500년이 가고요.
-결국 망했는데요.
-고종이 새로운 국가 대한제국을 선언을 하거든요.
-
-근데 문제는 뭐냐면 
-나라가 부강할때 국호를 바꾼게 아니라 쫄딱 망한상태에서 바꾼거다 보니 
-국운이 없는거에요 
-명성황후도 시해되고 고정도 언제 독살당할지도 모르고요
-
-안되겠다 싶어서 
-덕수궁앞에 환구단
-즉 단을 쌓아서 궁중예법하고 제천행사를 한거에요.
-국운을 살리기 위해서요
-
-원래는 우리나라가 풍수적으로 보면 인국수도 적고 자원도 부족하고 열강들에의해 둘러 쌓여 있어서 기를 펴기가 어려운 형국이라고 합니다.
-
-근데 150년정도 시간이 지나서
-출산률도 적은데 일단 사람이
-태어났다고 하면 
-자꾸 인재들이 태어나는거에요.
-
-BTS 케이팝 반도체 등등
-이렇게 열악한 나라에서 
-지속적으로 운이 발생하니깐
-다들 신기해 하는거에요
-
-아 그래서 다른게 개운이 아니라
-그때 고종이 했었던 그 궁중예법과 제천행사가 진짜 개운이 된다고해요
-
-이건 무당이나 스님들이 해줄수 있는게 아니라 저처럼 공부한사람 도움을 받아서
-평생 한번이 이름하고 생년월일을 적어주시면 
-한지에다 한자로 써드려요 
-그걸 잡고 태우기만 하셔도 
-개운은 된다고 합니다.
-
-아무래도 평생 한번이다 보니
-태우는 날짜가 중요하긴 한데요
-
-이런쪽으로 관심없다 싶으면 
-그냥 못들은걸로 하시면 되는데
-한번개운해보고 싶다고 하시면
-도와드리고 있긴 해요.
-
-저도 사주는 많이 봐드리지만
-개운한것 까지 아무나 이야기 하지는 않는데요.
-아~이분은 시기적으로 너무 중요한 시점이고 개운하시면 진짜 잘될거 같다!
-라고하는분들은 특별히 도와드리고 있긴해요.
-
-저도 촉이 있어서 개운하시면 진짜 잘되실거 같긴해요.
-개운하신분들이 대체적을 잘되시긴했어요.
-워낙에 신청하시는분들이 많아서
-다는 못도와드리긴하는데요
-사주를 보고 인연되고
-시기적으로 너무 중요한 시점인데 잘못쓰고 있는거 같다
-아깝다 하시는 분들은
-특별히 도와드리는거긴해요
-
-혹시 한번 개운해보시면 어떠세요?`
-  },
-  {
-    title: '<파트3> 여기서 기운이 잡히거나 좀더 땡겨야 되는상황에서.',
-    text: `2부.
-옛말에 무척 잘산다 하는데요
-척이 없어야 잘산다는 뜻인데요
-없을무 가로막을 척 
-척이 없어야 잘산다는 말이에요.
-
-즉 
-내가 백미터 달리기를 할때 
-중간에 허들이 있는거나 마찬가지고요.
-
-내가 벤츠고 포르쉐라고 할지라도
-서울출퇴근길만 다니면 갑갑하잖아요.
-진짜 개운이 되면 아 내가 이렇게 까지 엔진이 좋았구나 할수있거든요.
-
-개운하시면 실제로 더 잘되실거 같긴한데요.`
-  },
-  {
-    title: '<파트4> 개운해보고 싶다고 했을때',
-    text: `그럼 주의 사항이 있는데요.
-
-부정타지 않는게 중요해요.
-혹시 부정탄다는게 무슨말인지 아시나요?
-돼지꿈꾸고나서도 무심결에 돼지꿈꿨는데 로또나 살까~
-하는순간에 꿈에 운이 날아간다고 해요.
-
-입살이보살이라고 하고요
-호사다마라고 해서요
-복이 클수록 부정도 타고 화가 먼저 온다고 하거든요.
-
-태워서 올라가는데 100일이 걸린다고해요.
-그기간 만큼은 혼자 알고 있는게 좋다고 해요
-
-그리고 관혼상제 예법이라고해서요
-제사 고사폐백 돌잔치 이런게 관혼상제 예법인데요.
-상에 음식을 차리고 초를 켜고 향을 피우는거 다 똑같긴해요.
-다만 거기 올라가는 음식은 필요하긴해요
-아무것도 안올려놓고 할수는 없고요
-보통 주과포 같은것을 올린다고해요
-
-주는 백화수복 같은거고요
-포는 황태포 과는 과일같은건데요.
-정해진건 아니고요. 사업하고 정치하시는분들은 평생한번이거 이런거 중요하게 생각하셔서 풍성하게 하시고요.
-
-일반적인 경우는 제사지내는 정도 생각하셔서 하시기도 하시고요
-
-형편이 어렵거나 학생분들은
-소박하게 하기도 하는데요
-
-저는 복비 안받고 복짓는 마음으로 도와드리거고요.
-어차피 다 음식준비하는거라 
-저는 상관없긴한데요.
-
-예전에 폰가게하시는 부부가 있었는데요
-15년동안 한자리에서 장사를
-하셨는데 장사가 너무 안되셔서
-개운을 도와드렸는데요.
-개운하시고 다음달에 오셔서 혹시 한번더 할수있냐고 하시더라고요
-아 이거 두번은 못한다!근데 혹시 무슨일 있으셨냐고 하니깐
-실은 평균적으로 10-20대정도 폰을 판매하시다가 개운하시고 다음달에 80대정도 파셨다고요
-이게 뭐가 싶어서 한번더 하고싶다고 하셨거든요.
-근데 그렇게 잘되심 그냥 계속 하심 되지 왜 또 하고 싶냐고 하니깐
-솔직히 처음에는 못믿더운 마음에 주과포만 올려놓고했는데 막상 잘되니깐
-좀더 구색을 갖춰서 할거 하는거에요
-그래도 이건 두번은 못하거든요
-
-그래서 
-간혹 후회하시는분들이 있으세요.
-근데 정성들인건 절대 어디 안가고요
-반드시  더크게 돌아오거든요.
-그래서 각자의 형편과 수준이 있다보니 내가 이정도하면
-후회하지 않게다!
-그정도 하시면 됩니다.
-
-무당이나 스님들은 아무래도
-직업이다보니 
-얼마짜리라고 이야기하는데요
-저는 직업으로 하는것도 아니고
-순수하게 도와드리는거라서요
-편하게 말씀하시면 되요
-혹시 음식올린다면 어느정도
-가능하세요?`
-  }
+  { title: '<파트 1> 사주에서 치성교화로 넘어가기전에 깔아두는교화.', text: `아 근데 제가 사주는 많이 봐드리긴하는데요\n개운법까지는 잘 이야기 하지는 않긴한데요.\n혹시 개운법 들어본적있으세요?\n\n개명하거나 금이 없으면 금을 차고 다닌다거나 수가 없으면\n물가에 산다던지\n유퀴즈에 유명한 역술가 나와서 관악산에 가면 개운이 된다고 해서\n그뒤로 관악산에 사람들 진짜 많이 가더라고요.\n\n근데 꼭 그런방법을 추천드리지는 않아요.\n왜냐면 하는거 대비 좀 미미하긴해요.\n저도 확실한거 아니면 말씀안드리긴하는에요.\n\n혹시 개운법 하나 들어보실래요?` },
+  { title: '<파트2>', text: `아 혹~시!\n시청역쪽에 덕수궁있는거 아시나요?\n그앞에 웨스틴 조선호텔이 있습니다.\n\n그터가 환구단이라는터인데요\n1899년도에 고종이 처음 대한제국을 선언했던 곳인데요\n\n왜 이야기를 하냐면\n한 국가도 국운이라는게 있어서\n국운이 다하면 나라는 망한다고\n해요.\n\n조선왕조는 500년이 가고요.\n결국 망했는데요.\n고종이 새로운 국가 대한제국을 선언을 하거든요.\n\n근데 문제는 뭐냐면 \n나라가 부강할때 국호를 바꾼게 아니라 쫄딱 망한상태에서 바꾼거다 보니 \n국운이 없는거에요 \n명성황후도 시해되고 고정도 언제 독살당할지도 모르고요\n\n안되겠다 싶어서 \n덕수궁앞에 환구단\n즉 단을 쌓아서 궁중예법하고 제천행사를 한거에요.\n국운을 살리기 위해서요\n\n원래는 우리나라가 풍수적으로 보면 인국수도 적고 자원도 부족하고 열강들에의해 둘러 쌓여 있어서 기를 펴기가 어려운 형국이라고 합니다.\n\n근데 150년정도 시간이 지나서\n출산률도 적은데 일단 사람이\n태어났다고 하면 \n자꾸 인재들이 태어나는거에요.\n\nBTS 케이팝 반도체 등등\n이렇게 열악한 나라에서 \n지속적으로 운이 발생하니깐\n다들 신기해 하는거에요\n\n아 그래서 다른게 개운이 아니라\n그때 고종이 했었던 그 궁중예법과 제천행사가 진짜 개운이 된다고해요\n\n이건 무당이나 스님들이 해줄수 있는게 아니라 저처럼 공부한사람 도움을 받아서\n평생 한번이 이름하고 생년월일을 적어주시면 \n한지에다 한자로 써드려요 \n그걸 잡고 태우기만 하셔도 \n개운은 된다고 합니다.\n\n아무래도 평생 한번이다 보니\n태우는 날짜가 중요하긴 한데요\n\n이런쪽으로 관심없다 싶으면 \n그냥 못들은걸로 하시면 되는데\n한번개운해보고 싶다고 하시면\n도와드리고 있긴 해요.\n\n저도 사주는 많이 봐드리지만\n개운한것 까지 아무나 이야기 하지는 않는데요.\n아~이분은 시기적으로 너무 중요한 시점이고 개운하시면 진짜 잘될거 같다!\n라고하는분들은 특별히 도와드리고 있긴해요.\n\n저도 촉이 있어서 개운하시면 진짜 잘되실거 같긴해요.\n개운하신분들이 대체적을 잘되시긴했어요.\n워낙에 신청하시는분들이 많아서\n다는 못도와드리긴하는데요\n사주를 보고 인연되고\n시기적으로 너무 중요한 시점인데 잘못쓰고 있는거 같다\n아깝다 하시는 분들은\n특별히 도와드리는거긴해요\n\n혹시 한번 개운해보시면 어떠세요?` },
+  { title: '<파트3> 여기서 기운이 잡히거나 좀더 땡겨야 되는상황에서.', text: `2부.\n옛말에 무척 잘산다 하는데요\n척이 없어야 잘산다는 뜻인데요\n없을무 가로막을 척 \n척이 없어야 잘산다는 말이에요.\n\n즉 \n내가 백미터 달리기를 할때 \n중간에 허들이 있는거나 마찬가지고요.\n\n내가 벤츠고 포르쉐라고 할지라도\n서울출퇴근길만 다니면 갑갑하잖아요.\n진짜 개운이 되면 아 내가 이렇게 까지 엔진이 좋았구나 할수있거든요.\n\n개운하시면 실제로 더 잘되실거 같긴한데요.` },
+  { title: '<파트4> 개운해보고 싶다고 했을때', text: `그럼 주의 사항이 있는데요.\n\n부정타지 않는게 중요해요.\n혹시 부정탄다는게 무슨말인지 아시나요?\n돼지꿈꾸고나서도 무심결에 돼지꿈꿨는데 로또나 살까~\n하는순간에 꿈에 운이 날아간다고 해요.\n\n입살이보살이라고 하고요\n호사다마라고 해서요\n복이 클수록 부정도 타고 화가 먼저 온다고 하거든요.\n\n태워서 올라가는데 100일이 걸린다고해요.\n그기간 만큼은 혼자 알고 있는게 좋다고 해요\n\n그리고 관혼상제 예법이라고해서요\n제사 고사폐백 돌잔치 이런게 관혼상제 예법인데요.\n상에 음식을 차리고 초를 켜고 향을 피우는거 다 똑같긴해요.\n다만 거기 올라가는 음식은 필요하긴해요\n아무것도 안올려놓고 할수는 없고요\n보통 주과포 같은것을 올린다고해요\n\n주는 백화수복 같은거고요\n포는 황태포 과는 과일같은건데요.\n정해진건 아니고요. 사업하고 정치하시는분들은 평생한번이거 이런거 중요하게 생각하셔서 풍성하게 하시고요.\n\n일반적인 경우는 제사지내는 정도 생각하셔서 하시기도 하시고요\n\n형편이 어렵거나 학생분들은\n소박하게 하기도 하는데요\n\n저는 복비 안받고 복짓는 마음으로 도와드리거고요.\n어차피 다 음식준비하는거라 \n저는 상관없긴한데요.\n\n예전에 폰가게하시는 부부가 있었는데요\n15년동안 한자리에서 장사를\n하셨는데 장사가 너무 안되셔서\n개운을 도와드렸는데요.\n개운하시고 다음달에 오셔서 혹시 한번더 할수있냐고 하시더라고요\n아 이거 두번은 못한다!근데 혹시 무슨일 있으셨냐고 하니깐\n실은 평균적으로 10-20대정도 폰을 판매하시다가 개운하시고 다음달에 80대정도 파셨다고요\n이게 뭐가 싶어서 한번더 하고싶다고 하셨거든요.\n근데 그렇게 잘되심 그냥 계속 하심 되지 왜 또 하고 싶냐고 하니깐\n솔직히 처음에는 못믿더운 마음에 주과포만 올려놓고했는데 막상 잘되니깐\n좀더 구색을 갖춰서 할거 하는거에요\n그래도 이건 두번은 못하거든요\n\n그래서 \n간혹 후회하시는분들이 있으세요.\n근데 정성들인건 절대 어디 안가고요\n반드시  더크게 돌아오거든요.\n그래서 각자의 형편과 수준이 있다보니 내가 이정도하면\n후회하지 않게다!\n그정도 하시면 됩니다.\n\n무당이나 스님들은 아무래도\n직업이다보니 \n얼마짜리라고 이야기하는데요\n저는 직업으로 하는것도 아니고\n순수하게 도와드리는거라서요\n편하게 말씀하시면 되요\n혹시 음식올린다면 어느정도\n가능하세요?` }
 ];
-
 async function copyGaeunPart(partIdx) {
-  const text = partIdx === -1
-    ? GAEUN_PARTS.map(p => `${p.title}\n\n${p.text}`).join('\n\n====================\n\n')
-    : `${GAEUN_PARTS[partIdx].title}\n\n${GAEUN_PARTS[partIdx].text}`;
-  try {
-    await navigator.clipboard.writeText(text);
-    alert(partIdx === -1 ? '개운 항목 전체가 복사되었습니다.' : `파트 ${partIdx + 1} 내용이 복사되었습니다.`);
-  } catch (e) {
-    alert('복사 권한이 없습니다. 텍스트를 직접 선택해 복사해 주세요.');
-  }
+  const text = partIdx === -1 ? GAEUN_PARTS.map(p => `${p.title}\n\n${p.text}`).join('\n\n====================\n\n') : `${GAEUN_PARTS[partIdx].title}\n\n${GAEUN_PARTS[partIdx].text}`;
+  try { await navigator.clipboard.writeText(text); alert('복사되었습니다.'); } catch (e) { alert('복사 실패'); }
 }
 
 function showTab(idx, btn) {
   currentTab = idx;
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#singleView .tab-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   renderReport(idx);
 }
-
 function renderReport(idx) {
   const el = document.getElementById('reportContent');
-
   if (idx === 5) {
-    const partsHtml = GAEUN_PARTS.map((p, i) => `
-      <div class="report-section">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
-          <h4 style="margin:0;">${p.title}</h4>
-          <button type="button" class="btn-icon" style="padding:3px 8px; font-size:11px;" onclick="copyGaeunPart(${i})">📋 복사</button>
-        </div>${p.text}</div>`).join('');
-    el.innerHTML = `
-      <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
-        <button type="button" class="btn-ai" onclick="copyGaeunPart(-1)">📋 전체 내용 복사</button>
-      </div>
-      ${partsHtml}`;
+    el.innerHTML = `<div style="display:flex; justify-content:flex-end; margin-bottom:8px;"><button type="button" class="btn-ai" onclick="copyGaeunPart(-1)">📋 전체 내용 복사</button></div>` +
+      GAEUN_PARTS.map((p, i) => `<div class="report-section"><div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap;"><h4 style="margin:0;">${p.title}</h4><button type="button" class="btn-icon" style="padding:3px 8px; font-size:11px;" onclick="copyGaeunPart(${i})">📋 복사</button></div>${p.text}</div>`).join('');
     return;
   }
-
   if (!currentSaju) return;
-  const s = currentSaju;
-  const dm = GAN_KR[s.dayP.g] + GAN[s.dayP.g];
-  const headerHtml = `<div style="font-size:14px; font-weight:800; color:var(--accent); margin-bottom:8px;">${getSajuHanjaTitle()}</div>` +
-    (s.isUnknown ? `<div class="report-notice">※ 본 리포트는 태어난 시간을 제외한 3주 6자를 바탕으로 분석되었습니다. 시주(時柱)가 누락되어 4주 8자 전체 분석 대비 일부 정확도가 부족할 수 있음을 미리 양해 부탁드립니다.</div>` : '');
-
+  const s = currentSaju, headerHtml = `<div style="font-size:14px; font-weight:800; color:var(--accent); margin-bottom:8px;">${getSajuHanjaTitle()}</div>` + (s.isUnknown ? `<div class="report-notice">※ 본 리포트는 태어난 시간을 제외한 3주 6자를 바탕으로 분석되었습니다.</div>` : '');
   if (idx === 0) {
     const ohengStr = `[목:${s.counts.wood}, 화:${s.counts.fire}, 토:${s.counts.earth}, 금:${s.counts.metal}, 수:${s.counts.water}]`;
-    el.innerHTML = headerHtml + (aiReportData
-      ? `<div class="report-section"><h4>1. 사주 오행 풀이</h4><div style="font-weight:700; margin-bottom:6px;">${ohengStr}</div>${aiReportData.wonkuk}</div>`
-      : `<div class="report-section"><h4>1. 사주 오행 풀이</h4><div style="font-weight:700; margin-bottom:6px;">${ohengStr}</div><strong>${s.name}</strong>님(${s.myeongText}, 연제 ${s.korAge}세)의 일간은 <strong>${dm}</strong>입니다. 상단의 <strong>[✨ 상세 분석 리포트 생성]</strong> 버튼을 누르면 2027~2029년 포함 비즈니스 컨설팅 리포트가 작성됩니다.</div>`);
+    el.innerHTML = headerHtml + `<div class="report-section"><h4>1. 사주 오행 풀이</h4><div style="font-weight:700; margin-bottom:6px;">${ohengStr}</div>${aiReportData ? aiReportData.wonkuk : '상단의 [✨ 상세 분석 리포트 생성]을 눌러 주세요.'}</div>`;
   } else if (idx === 1) {
-    el.innerHTML = headerHtml + (aiReportData
-      ? `<div class="report-section"><h4>2. 신살 풀이 및 생애 주기운</h4>${aiReportData.sinsal}</div>`
-      : `<div class="report-section"><h4>2. 신살 풀이 및 생애 주기운</h4>월지 <strong>${JI_KR[s.monthP.j]}</strong>, 일지 <strong>${JI_KR[s.dayP.j]}</strong>, 공망 <strong>${s.gmText}</strong> 기준의 상세 풀이와 초년·청년·장년·노년운은 <strong>[✨ 상세 분석 리포트 생성]</strong>을 눌러 확인하세요.</div>`);
+    el.innerHTML = headerHtml + `<div class="report-section"><h4>2. 신살 풀이 및 생애 주기운</h4>${aiReportData ? aiReportData.sinsal : '상단의 [✨ 상세 분석 리포트 생성]을 눌러 주세요.'}</div>`;
   } else if (idx === 2) {
-    el.innerHTML = headerHtml + (aiReportData
-      ? `<div class="report-section"><h4>3. 대운 주기</h4>${aiReportData.lifecycle}</div>`
-      : `<div class="report-section"><h4>3. 대운 주기</h4>대운수 <strong>${s.daeunNum} (${s.isForward ? '순행' : '역행'})</strong> 기준의 현재 대운 및 변화 포인트는 <strong>[✨ 상세 분석 리포트 생성]</strong>을 눌러 확인하세요.</div>`);
+    el.innerHTML = headerHtml + `<div class="report-section"><h4>3. 대운 주기</h4>${aiReportData ? aiReportData.lifecycle : '상단의 [✨ 상세 분석 리포트 생성]을 눌러 주세요.'}</div>`;
   } else if (idx === 3) {
     el.innerHTML = headerHtml + (aiReportData
-      ? `
-        <div class="report-section"><h4>4. 2027년 세운 및 월운 (정미년 · 丁未)</h4>${aiReportData.year2027}</div>
-        <div class="report-section"><h4>5. 2028년 운의 흐름 (무신년 · 戊申)</h4>${aiReportData.year2028}</div>
-        <div class="report-section"><h4>6. 2029년 운의 흐름 (기유년 · 己酉)</h4>${aiReportData.year2029}</div>`
-      : `<div class="report-section"><h4>2027~2029년 3년 운의 흐름</h4>2027년 정미(丁未)년, 2028년 무신(戊申)년, 2029년 기유(己酉)년의 상세 분석은 <strong>[✨ 상세 분석 리포트 생성]</strong>을 눌러 확인하세요.</div>`);
+      ? `<div class="report-section"><h4>4. 2027년 세운 및 월운 (丁未)</h4>${aiReportData.year2027}</div><div class="report-section"><h4>5. 2028년 운의 흐름 (戊申)</h4>${aiReportData.year2028}</div><div class="report-section"><h4>6. 2029년 운의 흐름 (己酉)</h4>${aiReportData.year2029}</div>`
+      : `<div class="report-section"><h4>2027~2029년 3년 운의 흐름</h4>상단의 [✨ 상세 분석 리포트 생성]을 눌러 주세요.</div>`);
   } else {
-    el.innerHTML = `
-      <div class="qa-input-row">
-        <input type="text" id="qaInput" placeholder="추가항목 주제 입력 (예: 올해 이직 및 사업 확장)">
-        <button class="btn-ai" onclick="askCustomQuestion()">분석</button>
-      </div>
-      <div class="qa-chips">
-        <div class="qa-chip" onclick="askCustomQuestion('이직 및 커리어 전환')">이직 및 커리어 전환</div>
-        <div class="qa-chip" onclick="askCustomQuestion('연애 및 결혼 인연')">연애 및 결혼 인연</div>
-        <div class="qa-chip" onclick="askCustomQuestion('재물 및 투자 관리')">재물 및 투자 관리</div>
-      </div>
-      <div id="qaAnswerBox"></div>`;
+    el.innerHTML = `<div class="qa-input-row"><input type="text" id="qaInput" placeholder="추가항목 주제 입력"><button class="btn-ai" onclick="askCustomQuestion()">분석</button></div><div class="qa-chips"><div class="qa-chip" onclick="askCustomQuestion('이직 및 커리어 전환')">이직 및 커리어 전환</div><div class="qa-chip" onclick="askCustomQuestion('연애 및 결혼 인연')">연애 및 결혼 인연</div><div class="qa-chip" onclick="askCustomQuestion('재물 및 투자 관리')">재물 및 투자 관리</div></div><div id="qaAnswerBox"></div>`;
   }
+}
+
+/* ================= 궁합 로직 ================= */
+let ghType = '연애·결혼', ghSajuA = null, ghSajuB = null, ghAiData = null, ghCurrentTab = 0;
+function setGhType(btn) {
+  ghType = btn.dataset.gh;
+  document.querySelectorAll('.gh-type-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function renderMiniPillarsBox(s) {
+  return `<div class="gh-person-box">
+    <div class="gh-person-title"><span>${s.name} (${s.myeongText})</span><span style="font-size:11px; color:var(--text-muted);">${s.y}.${s.m}.${s.d}</span></div>
+    <div class="gh-mini-pillars">${s.cols.map(c => c.p ? `<div><div style="font-size:10.5px; color:var(--text-muted); margin-bottom:2px;">${c.label}</div><div class="gh-p-hj el-${GAN_EL[c.p.g]}">${GAN[c.p.g]}</div><div class="gh-p-hj el-${JI_EL[c.p.j]}" style="margin-top:3px;">${JI[c.p.j]}</div></div>` : `<div><div style="font-size:10.5px; color:var(--text-muted); margin-bottom:2px;">${c.label}</div><div class="gh-p-hj empty">미상</div><div class="gh-p-hj empty" style="margin-top:3px;">미상</div></div>`).join('')}</div>
+  </div>`;
+}
+function calculateGunghap() {
+  try {
+    ghSajuA = computeSajuData({
+      name: document.getElementById('ghNameA').value.trim() || '사람A',
+      gender: document.getElementById('ghGenderA').value,
+      dateVal: document.getElementById('ghDateA').value,
+      timeVal: document.getElementById('ghTimeA').value || '12:00',
+      isUnknown: document.getElementById('ghUnkA').checked,
+      useSolar: true, useSummer: false, useYaja: false,
+      calType: document.querySelector('input[name="ghCalA"]:checked').value,
+      isLeap: document.getElementById('ghLeapA').checked
+    });
+    ghSajuB = computeSajuData({
+      name: document.getElementById('ghNameB').value.trim() || '사람B',
+      gender: document.getElementById('ghGenderB').value,
+      dateVal: document.getElementById('ghDateB').value,
+      timeVal: document.getElementById('ghTimeB').value || '12:00',
+      isUnknown: document.getElementById('ghUnkB').checked,
+      useSolar: true, useSummer: false, useYaja: false,
+      calType: document.querySelector('input[name="ghCalB"]:checked').value,
+      isLeap: document.getElementById('ghLeapB').checked
+    });
+  } catch (e) { return alert(e.message); }
+  ghAiData = null;
+
+  document.getElementById('ghCompareTitle').textContent = `${ghSajuA.name} × ${ghSajuB.name} (${ghType})`;
+  document.getElementById('ghReportHeader').textContent = `${ghType} 상세 리포트`;
+  document.getElementById('ghPillarsCompare').innerHTML = renderMiniPillarsBox(ghSajuA) + renderMiniPillarsBox(ghSajuB);
+
+  const cr = getCrossRelations(ghSajuA, ghSajuB);
+  const hapHtml = cr.hap.length ? cr.hap.map(r => `<span class="rel-badge ${r.cls}">${r.t}</span>`).join('') : `<div class="rel-empty">교차 합 없음</div>`;
+  const warnHtml = cr.warn.length ? cr.warn.map(r => `<span class="rel-badge warn">${r.t}</span>`).join('') : `<div class="rel-empty">교차 충돌 없음</div>`;
+  document.getElementById('ghRelBar').innerHTML = `<div class="rel-col"><div class="rel-col-title">교차 합 (A·B)</div>${hapHtml}</div><div class="rel-col"><div class="rel-col-title">교차 형·충·파·해·원진 (A·B)</div>${warnHtml}</div>`;
+
+  const sum = { wood: ghSajuA.counts.wood + ghSajuB.counts.wood, fire: ghSajuA.counts.fire + ghSajuB.counts.fire, earth: ghSajuA.counts.earth + ghSajuB.counts.earth, metal: ghSajuA.counts.metal + ghSajuB.counts.metal, water: ghSajuA.counts.water + ghSajuB.counts.water };
+  document.getElementById('ghOhengBar').innerHTML = `<span style="font-size:12px; color:var(--text-muted);">합산 오행:</span>
+    <div class="oheng-item"><span style="background:var(--wood-bd)"></span>목 ${sum.wood}</div>
+    <div class="oheng-item"><span style="background:var(--fire-bd)"></span>화 ${sum.fire}</div>
+    <div class="oheng-item"><span style="background:var(--earth-bd)"></span>토 ${sum.earth}</div>
+    <div class="oheng-item"><span style="background:var(--metal-bg)"></span>금 ${sum.metal}</div>
+    <div class="oheng-item"><span style="background:var(--water-bg)"></span>수 ${sum.water}</div>`;
+
+  // 상호 귀인·공망 체크
+  const cheoneul = { 0:[1,7], 4:[1,7], 6:[1,7], 1:[0,8], 5:[0,8], 2:[11,9], 3:[11,9], 7:[2,6], 8:[5,3], 9:[5,3] };
+  const notes = [];
+  if (cheoneul[ghSajuA.dayP.g]?.includes(ghSajuB.dayP.j)) notes.push(`✦ ${ghSajuB.name}의 일지(${JI_KR[ghSajuB.dayP.j]})가 ${ghSajuA.name}에게 천을귀인`);
+  if (cheoneul[ghSajuB.dayP.g]?.includes(ghSajuA.dayP.j)) notes.push(`✦ ${ghSajuA.name}의 일지(${JI_KR[ghSajuA.dayP.j]})가 ${ghSajuB.name}에게 천을귀인`);
+  if (ghSajuA.gmPair.includes(ghSajuB.dayP.j)) notes.push(`• ${ghSajuB.name}의 일지(${JI_KR[ghSajuB.dayP.j]})가 ${ghSajuA.name}의 공망`);
+  if (ghSajuB.gmPair.includes(ghSajuA.dayP.j)) notes.push(`• ${ghSajuA.name}의 일지(${JI_KR[ghSajuA.dayP.j]})가 ${ghSajuB.name}의 공망`);
+  document.getElementById('ghMutualSinsal').innerHTML = notes.length ? notes.map(n => `<div>${n}</div>`).join('') : `<div>일지 기준 특별한 상호 귀인/공망 없음</div>`;
+
+  document.getElementById('gunghapResultSection').classList.add('visible');
+  renderGhReport(ghCurrentTab);
+}
+
+async function generateGunghapAiReport() {
+  if (!ghSajuA || !ghSajuB) return alert('먼저 [궁합 원국 비교 & 기본 분석]을 눌러주세요.');
+  const btn = document.getElementById('btnGenGhAi'); btn.disabled = true; btn.textContent = '⏳ 분석 중...';
+  try {
+    const cr = getCrossRelations(ghSajuA, ghSajuB);
+    const focus = ghType.includes('가족') ? '가족(부모·자녀는 시주/년월주 중심 소통·독립, 형제는 월주 중심 협력·역할) 관점에서' : `${ghType} 관점에서`;
+    const prompt = `당신은 명리학과 비즈니스/관계 컨설팅 전문가입니다. 아래 두 사람의 원국과 교차 관계를 바탕으로 ${focus} 아첨 없이 객관적이고 논리적으로 분석하세요.
+규칙: 'AI', '인공지능', '개운', '의뢰인' 단어 금지. 두 사람의 이름('${ghSajuA.name}', '${ghSajuB.name}')을 그대로 사용.
+[사람 A]
+${buildSajuSummaryText(ghSajuA)}
+[사람 B]
+${buildSajuSummaryText(ghSajuB)}
+[교차 합]: ${cr.hap.map(x=>x.t).join(', ') || '없음'}
+[교차 형·충·파·해·원진]: ${cr.warn.map(x=>x.t).join(', ') || '없음'}
+
+반드시 아래 JSON 형식으로만 응답하세요:
+{
+  "harmony": "두 사람의 기운 조화, 오행 보완 관계, 서로 끌리거나 맞는 핵심 포인트",
+  "conflict": "합·충·형·파·해·원진으로 본 갈등 포인트와 현실적인 소통·해법",
+  "flow2729": "2027년 정미년, 2028년 무신년, 2029년 기유년 3년간 두 사람 관계의 흐름과 중요 시기"
+}`;
+    ghAiData = JSON.parse(await callGemini(prompt, true));
+    renderGhReport(ghCurrentTab); btn.textContent = '✅ 궁합 리포트 완료 (다시 생성)';
+  } catch (e) { alert(e.message); btn.textContent = '✨ 상세 궁합 리포트 생성'; }
+  finally { btn.disabled = false; }
+}
+
+function showGhTab(idx, btn) {
+  ghCurrentTab = idx;
+  document.querySelectorAll('#gunghapView .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGhReport(idx);
+}
+function renderGhReport(idx) {
+  const el = document.getElementById('ghReportContent');
+  if (!ghSajuA || !ghSajuB) return;
+  if (idx === 0) el.innerHTML = `<div class="report-section"><h4>1. 기운 조화 (${ghType})</h4>${ghAiData ? ghAiData.harmony : '상단의 [✨ 상세 궁합 리포트 생성]을 눌러 주세요.'}</div>`;
+  else if (idx === 1) el.innerHTML = `<div class="report-section"><h4>2. 갈등 포인트와 해법</h4>${ghAiData ? ghAiData.conflict : '상단의 [✨ 상세 궁합 리포트 생성]을 눌러 주세요.'}</div>`;
+  else if (idx === 2) el.innerHTML = `<div class="report-section"><h4>3. 2027~2029년 관계 흐름</h4>${ghAiData ? ghAiData.flow2729 : '상단의 [✨ 상세 궁합 리포트 생성]을 눌러 주세요.'}</div>`;
+  else el.innerHTML = `<div class="qa-input-row"><input type="text" id="ghQaInput" placeholder="궁합 관련 질문 입력"><button class="btn-ai" onclick="askGhQuestion()">질문</button></div><div class="qa-chips"><div class="qa-chip" onclick="askGhQuestion('누가 먼저 연락하거나 양보하는 쪽일까요?')">연락·양보 흐름</div><div class="qa-chip" onclick="askGhQuestion('함께할 때 주의해야 할 점은?')">주의할 점</div><div class="qa-chip" onclick="askGhQuestion('오래 관계를 유지하는 현실적 팁')">유지 전략</div></div><div id="ghQaBox"></div>`;
+}
+async function askGhQuestion(qText) {
+  const q = (qText || document.getElementById('ghQaInput')?.value || '').trim(); if (!q) return;
+  const box = document.getElementById('ghQaBox');
+  box.innerHTML = `<div class="report-section"><h4>질문: ${q}</h4>⏳ 분석 작성 중...</div>`;
+  try {
+    const ans = await callGemini(`명리학 전문가로서 'AI', '개운', '의뢰인' 없이 '${ghSajuA.name}', '${ghSajuB.name}' 호칭으로 ${ghType} 궁합 질문에 답하세요.\n[A] ${buildSajuSummaryText(ghSajuA)}\n[B] ${buildSajuSummaryText(ghSajuB)}\n[질문]: ${q}`, false);
+    box.innerHTML = `<div class="report-section"><h4>질문: ${q}</h4>${ans}</div>`;
+  } catch (e) { box.innerHTML = `<div class="report-section"><h4>안내</h4>${e.message}</div>`; }
 }
 
 initDateSelectors();
