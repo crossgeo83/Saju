@@ -187,12 +187,16 @@
 
   #captureArea { background: var(--bg); border-radius: 14px; padding: 2px; }
 
+  /* 공통 상단 배너 (전체 너비 100%) */
   .profile-banner { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; flex-wrap: wrap; }
   .profile-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .profile-name { font-size: 16px; font-weight: 800; }
   .badge-myeong { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: var(--accent); color: var(--accent-fg); }
   .badge-age { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: var(--surface); color: var(--text); border: 1px solid var(--border); }
   .profile-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* ================= 공통 와이드 2단 레이아웃 ================= */
+  .result-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; }
 
   .rel-bar {
     display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
@@ -319,19 +323,24 @@
   .gh-p-hj { font-size: 20px; font-weight: 800; border-radius: 7px; border: 1.5px solid; padding: 5px 0; font-family: "Noto Serif KR", "Batang", serif; }
   .gh-p-hj.empty { background: var(--surface-2); color: var(--text-muted); border-color: var(--border); font-size: 11px; font-family: inherit; }
 
-  /* ================= 공통 반응형 규격 (680px -> 1280px) ================= */
+  /* ================= 공통 반응형 규격 (680px -> 1280px, 1024px~ 1:1 2단) ================= */
   @media (min-width: 768px) {
     .app-container { max-width: 1280px; padding: 18px 22px; }
     .form-grid { grid-template-columns: 1fr 1fr 1.25fr 1fr; }
     .gh-type-row { grid-template-columns: repeat(4, 1fr); }
     .gh-grid-2 { grid-template-columns: 1fr 1fr; }
-    .scroll-row { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); direction: rtl; overflow-x: visible; gap: 6px; }
+  }
+  @media (min-width: 1024px) {
+    .result-layout {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+      gap: 16px;
+    }
+    .scroll-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); direction: rtl; overflow-x: visible; gap: 6px; }
     .wolun-row-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .mini-card { direction: ltr; width: 100%; min-width: 0; max-width: none; }
     .empty-row-msg { direction: ltr; grid-column: 1 / -1; }
-  }
-  @media (min-width: 1060px) {
-    .wolun-row-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .tabs { flex-wrap: wrap; overflow-x: visible; }
   }
 
   .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; -webkit-overflow-scrolling: touch; }
@@ -455,73 +464,77 @@
     </div>
 
     <div id="resultSection">
-      <div id="captureArea">
-        <div class="profile-banner">
-          <div>
-            <div class="profile-name-row">
-              <span class="profile-name" id="outName">홍길동</span>
-              <span class="badge-myeong" id="outMyeong">건명 (乾命)</span>
-              <span class="badge-age" id="outAge">연제 -세</span>
-            </div>
-            <div class="profile-meta" id="outMeta">생년월일을 입력하고 [만세력 보기]를 눌러주세요</div>
+      <!-- 상단 전체 너비 프로필 배너 (공통 규격) -->
+      <div class="profile-banner">
+        <div>
+          <div class="profile-name-row">
+            <span class="profile-name" id="outName">홍길동</span>
+            <span class="badge-myeong" id="outMyeong">건명 (乾命)</span>
+            <span class="badge-age" id="outAge">연제 -세</span>
           </div>
-          <div class="profile-meta" id="outDaeunInfo" style="font-weight:700; color:var(--accent);">-</div>
+          <div class="profile-meta" id="outMeta">생년월일을 입력하고 [만세력 보기]를 눌러주세요</div>
         </div>
-
-        <div class="card">
-          <div class="card-title">
-            <span>사주 원국 (四柱原局)</span>
-            <span style="font-size:11px; color:var(--text-muted);" id="outAdjustNote">대기 중</span>
-          </div>
-          <div class="rel-bar" id="relBar">
-            <div class="rel-col"><div class="rel-col-title">합 (천간·육·삼·암)</div><div class="rel-empty">-</div></div>
-            <div class="rel-col"><div class="rel-col-title">형·충·파·해·원진</div><div class="rel-empty">-</div></div>
-          </div>
-          <div class="pillar-grid" id="pillarGrid"></div>
-          <div class="jijang-wrap" id="jijangWrap">
-            <div class="jijang-title">지장간 (支藏干 · 오행색 / 십성)</div>
-            <table class="jijang-table" id="jijangTable"></table>
-          </div>
-          <div class="gm-summary" id="gmSummary">
-            <span><strong>공망 (空亡):</strong> -</span>
-            <span style="font-size:11px;">일주 기준</span>
-          </div>
-          <div class="oheng-bar" id="ohengBar"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-title"><span>대운 (大運)</span><span style="font-size:11px; color:var(--text-muted);">12신살 → 합 → 형충파원진 → 특수신살 → 길신</span></div>
-          <div class="scroll-row" id="daeunRow"><div class="empty-row-msg">미상</div></div>
-        </div>
-
-        <div class="card">
-          <div class="card-title"><span>세운 (歲運)</span><span style="font-size:11px; color:var(--text-muted);" id="seunNowLabel"></span></div>
-          <div class="scroll-row" id="seunRow"><div class="empty-row-msg">미상</div></div>
-        </div>
-
-        <div class="card">
-          <div class="card-title"><span id="wolunTitle">월운 (양력)</span><span style="font-size:11px; color:var(--text-muted);" id="wolunNowLabel"></span></div>
-          <div class="scroll-row wolun-row-grid" id="wolunRow"><div class="empty-row-msg">미상</div></div>
-        </div>
+        <div class="profile-meta" id="outDaeunInfo" style="font-weight:700; color:var(--accent);">-</div>
       </div>
 
-      <div class="card">
-        <div class="card-title">
-          <span>사주 분석 리포트 (2027~2029)</span>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn-icon" id="btnCopyAi" onclick="copyAiReportText()">📋 리포트 복사</button>
-            <button class="btn-ai" id="btnGenAi" onclick="generateAiReport()">✨ 상세 분석 리포트 생성</button>
+      <!-- 하단 좌·우 1:1 2단 분할 (공통 규격) -->
+      <div class="result-layout">
+        <div id="captureArea">
+          <div class="card">
+            <div class="card-title">
+              <span>사주 원국 (四柱原局)</span>
+              <span style="font-size:11px; color:var(--text-muted);" id="outAdjustNote">대기 중</span>
+            </div>
+            <div class="rel-bar" id="relBar">
+              <div class="rel-col"><div class="rel-col-title">합 (천간·육·삼·암)</div><div class="rel-empty">-</div></div>
+              <div class="rel-col"><div class="rel-col-title">형·충·파·해·원진</div><div class="rel-empty">-</div></div>
+            </div>
+            <div class="pillar-grid" id="pillarGrid"></div>
+            <div class="jijang-wrap" id="jijangWrap">
+              <div class="jijang-title">지장간 (支藏干 · 오행색 / 십성)</div>
+              <table class="jijang-table" id="jijangTable"></table>
+            </div>
+            <div class="gm-summary" id="gmSummary">
+              <span><strong>공망 (空亡):</strong> -</span>
+              <span style="font-size:11px;">일주 기준</span>
+            </div>
+            <div class="oheng-bar" id="ohengBar"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>대운 (大運)</span><span style="font-size:11px; color:var(--text-muted);">12신살 → 합 → 형충파원진 → 특수신살 → 길신</span></div>
+            <div class="scroll-row" id="daeunRow"><div class="empty-row-msg">미상</div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>세운 (歲運)</span><span style="font-size:11px; color:var(--text-muted);" id="seunNowLabel"></span></div>
+            <div class="scroll-row" id="seunRow"><div class="empty-row-msg">미상</div></div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-title"><span id="wolunTitle">월운 (양력)</span><span style="font-size:11px; color:var(--text-muted);" id="wolunNowLabel"></span></div>
+            <div class="scroll-row wolun-row-grid" id="wolunRow"><div class="empty-row-msg">미상</div></div>
           </div>
         </div>
-        <div class="tabs">
-          <button class="tab-btn active" onclick="showTab(0, this)">1. 사주 오행 풀이</button>
-          <button class="tab-btn" onclick="showTab(1, this)">2. 신살 및 생애 주기운</button>
-          <button class="tab-btn" onclick="showTab(2, this)">3. 대운 주기</button>
-          <button class="tab-btn" onclick="showTab(3, this)">4. 3년 운의 흐름(2027~2029)</button>
-          <button class="tab-btn" onclick="showTab(4, this)">5. 추가 항목 Q&A</button>
-          <button class="tab-btn" onclick="showTab(5, this)">6. 개운 항목</button>
+
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-title">
+            <span>사주 분석 리포트 (2027~2029)</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn-icon" id="btnCopyAi" onclick="copyAiReportText()">📋 리포트 복사</button>
+              <button class="btn-ai" id="btnGenAi" onclick="generateAiReport()">✨ 상세 분석 리포트 생성</button>
+            </div>
+          </div>
+          <div class="tabs">
+            <button class="tab-btn active" onclick="showTab(0, this)">1. 사주 오행 풀이</button>
+            <button class="tab-btn" onclick="showTab(1, this)">2. 신살 및 생애 주기운</button>
+            <button class="tab-btn" onclick="showTab(2, this)">3. 대운 주기</button>
+            <button class="tab-btn" onclick="showTab(3, this)">4. 3년 운의 흐름(2027~2029)</button>
+            <button class="tab-btn" onclick="showTab(4, this)">5. 추가 항목 Q&A</button>
+            <button class="tab-btn" onclick="showTab(5, this)">6. 개운 항목</button>
+          </div>
+          <div id="reportContent" class="report-box"></div>
         </div>
-        <div id="reportContent" class="report-box"></div>
       </div>
     </div>
   </div>
