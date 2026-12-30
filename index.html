@@ -54,15 +54,13 @@
   body[data-mode="dark"][data-theme="purple"] { --bg:#17131A; --surface:#231D29; --surface-2:#1C1721; --border:#3F344A; --text:#EAE3EE; --text-muted:#A695B3; --accent:#9A80AB; --accent-soft:rgba(154,128,171,0.18); --accent-fg:#17131A; color-scheme: dark; }
 
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     background: var(--bg);
     color: var(--text);
     line-height: 1.5;
-    padding-top: env(safe-area-inset-top);
-    padding-bottom: calc(40px + env(safe-area-inset-bottom));
-    padding-left: env(safe-area-inset-left);
-    padding-right: env(safe-area-inset-right);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) calc(40px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
     transition: background 0.15s, color 0.15s;
     accent-color: var(--accent);
   }
@@ -72,7 +70,7 @@
   header {
     display: flex; justify-content: space-between; align-items: center;
     background: var(--surface); border: 1px solid var(--border);
-    border-radius: 14px; padding: 12px 14px; margin-bottom: 10px;
+    border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
     flex-wrap: wrap; gap: 8px;
   }
   .brand { font-size: 16px; font-weight: 800; color: var(--accent); display: flex; align-items: center; gap: 6px; }
@@ -120,7 +118,7 @@
   .btn-copy-img { background: var(--accent); color: var(--accent-fg); border: 1px solid var(--accent); border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
   .btn-copy-img:disabled { opacity: 0.6; cursor: wait; }
 
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; width: 100%; overflow: hidden; }
   .card-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 
   #apiPanel { display: none; border-color: var(--accent); background: var(--accent-soft); }
@@ -141,7 +139,7 @@
   .cal-type-row label { display: inline-flex; align-items: center; gap: 2px; color: var(--text); font-weight: 600; cursor: pointer; }
   .cal-type-row label.disabled { opacity: 0.42; cursor: not-allowed; }
 
-  input[type="text"], input[type="password"], select, .picker-trigger-btn {
+  input[type="text"], input[type="password"], input[type="date"], input[type="time"], select, .picker-trigger-btn {
     width: 100%; padding: 8px 10px; border-radius: 8px;
     border: 1px solid var(--border); background: var(--surface-2);
     color: var(--text); font-size: 14px; outline: none;
@@ -151,7 +149,7 @@
   .picker-trigger-btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .picker-trigger-btn.empty { color: var(--text-muted); }
   .picker-trigger-icon { font-size: 13px; color: var(--accent); }
-  input[type="text"]:focus, input[type="password"]:focus, select:focus, .picker-trigger-btn:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  input:focus, select:focus, .picker-trigger-btn:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
 
   .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 200; background: rgba(0, 0, 0, 0.48); align-items: center; justify-content: center; padding: 16px; }
   .modal-backdrop.open { display: flex; }
@@ -181,7 +179,7 @@
   .form-btn-row { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 4px; }
   .btn-submit { flex: 1; background: var(--accent); color: var(--accent-fg); border: none; border-radius: 10px; padding: 11px; font-size: 15px; font-weight: 700; cursor: pointer; }
   .btn-save { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-  .btn-ai { background: var(--accent); color: var(--accent-fg); border: none; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+  .btn-ai { background: var(--accent); color: var(--accent-fg); border: none; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
   .btn-ai:disabled { opacity: 0.6; cursor: wait; }
 
   #resultSection, #gunghapResultSection { display: none; }
@@ -269,7 +267,7 @@
   .oheng-bar { display: flex; justify-content: space-around; padding: 10px; background: var(--surface-2); border-radius: 10px; margin-top: 10px; font-size: 13px; font-weight: 700; flex-wrap: wrap; gap: 6px; }
   .oheng-item span { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; border: 1px solid rgba(128,128,128,0.4); }
 
-  .scroll-row { display: flex; flex-direction: row-reverse; overflow-x: auto; gap: 6px; padding-bottom: 6px; min-height: 44px; align-items: stretch; }
+  .scroll-row { display: flex; flex-direction: row-reverse; overflow-x: auto; gap: 6px; padding-bottom: 6px; min-height: 44px; align-items: stretch; -webkit-overflow-scrolling: touch; }
   .empty-row-msg { width: 100%; text-align: center; font-size: 12px; color: var(--text-muted); padding: 10px 0; }
   .mini-card {
     width: 80px; min-width: 80px; max-width: 80px;
@@ -321,8 +319,9 @@
   .gh-p-hj { font-size: 20px; font-weight: 800; border-radius: 7px; border: 1.5px solid; padding: 5px 0; font-family: "Noto Serif KR", "Batang", serif; }
   .gh-p-hj.empty { background: var(--surface-2); color: var(--text-muted); border-color: var(--border); font-size: 11px; font-family: inherit; }
 
+  /* ================= 공통 반응형 규격 (680px -> 1280px) ================= */
   @media (min-width: 768px) {
-    .app-container { max-width: 1180px; padding: 18px 22px; }
+    .app-container { max-width: 1280px; padding: 18px 22px; }
     .form-grid { grid-template-columns: 1fr 1fr 1.25fr 1fr; }
     .gh-type-row { grid-template-columns: repeat(4, 1fr); }
     .gh-grid-2 { grid-template-columns: 1fr 1fr; }
@@ -335,16 +334,16 @@
     .wolun-row-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
   }
 
-  .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
-  .tab-btn { padding: 7px 12px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; -webkit-overflow-scrolling: touch; }
+  .tab-btn { padding: 7px 12px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
   .tab-btn.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-  .report-box { font-size: 14px; line-height: 1.7; }
+  .report-box { font-size: 14px; line-height: 1.7; word-break: keep-all; }
   .report-section { margin-bottom: 12px; padding: 10px 12px; background: var(--surface-2); border-radius: 10px; border-left: 3px solid var(--accent); white-space: pre-wrap; }
   .report-section h4 { font-size: 13px; margin-bottom: 5px; color: var(--accent); }
   .report-notice { font-size: 12.5px; padding: 8px 10px; background: var(--accent-soft); border: 1px dashed var(--accent); border-radius: 8px; margin-bottom: 10px; color: var(--text); }
 
   .qa-input-row { display: flex; gap: 6px; margin-bottom: 10px; }
-  .qa-input-row input { flex: 1; }
+  .qa-input-row input { flex: 1; min-width: 0; }
   .qa-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
   .qa-chip { font-size: 12px; padding: 5px 10px; border-radius: 14px; border: 1px solid var(--accent); color: var(--accent); background: var(--accent-soft); cursor: pointer; }
   .status-msg { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
@@ -393,10 +392,10 @@
     </p>
     <div class="api-row">
       <input type="password" id="apiKeyInput" placeholder="AIza... Gemini API 키 입력">
-      <select id="modelSelect" style="max-width:185px;">
-        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (권장)</option>
-        <option value="gemini-3.6-flash">gemini-3.6-flash</option>
-        <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+      <select id="modelSelect" style="max-width:210px;">
+        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (권장·무료)</option>
+        <option value="gemini-3.8-flash">gemini-3.8-flash (최신·고성능)</option>
+        <option value="gemini-3.5-flash">gemini-3.5-flash</option>
       </select>
       <button class="btn-ai" onclick="saveApiKey()">저장</button>
     </div>
@@ -410,7 +409,7 @@
       <div class="form-grid">
         <div class="form-group">
           <label>이름</label>
-          <input type="text" id="inName" value="홍길동" placeholder="홍길동">
+          <input type="text" id="inName" placeholder="이름 입력">
         </div>
         <div class="form-group">
           <label>성별</label>
@@ -548,7 +547,7 @@
             </select>
           </div>
           <div class="form-grid" style="grid-template-columns:1fr 1fr;">
-            <div class="form-group"><label>이름</label><input type="text" id="ghNameA" placeholder="이름 A" value="홍길동"></div>
+            <div class="form-group"><label>이름</label><input type="text" id="ghNameA" placeholder="이름 입력"></div>
             <div class="form-group"><label>성별</label><select id="ghGenderA"><option value="M">남자</option><option value="F">여자</option></select></div>
             <div class="form-group" style="grid-column:1 / -1;">
               <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -588,7 +587,7 @@
             </select>
           </div>
           <div class="form-grid" style="grid-template-columns:1fr 1fr;">
-            <div class="form-group"><label>이름</label><input type="text" id="ghNameB" placeholder="이름 B" value="상대방"></div>
+            <div class="form-group"><label>이름</label><input type="text" id="ghNameB" placeholder="이름 입력"></div>
             <div class="form-group"><label>성별</label><select id="ghGenderB"><option value="F" selected>여자</option><option value="M">남자</option></select></div>
             <div class="form-group" style="grid-column:1 / -1;">
               <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -959,7 +958,6 @@ function getDayGanJi(y, m, d) {
   return { g: ((4 + diffDays) % 10 + 10) % 10, j: ((0 + diffDays) % 12 + 12) % 12 };
 }
 
-// 공통 사주 계산 함수 (개인 & 궁합 공용)
 function computeSajuData(params) {
   const { name, gender, dateVal, timeVal, isUnknown, useSolar, useSummer, useYaja, calType, isLeap } = params;
   if (!dateVal) throw new Error(`${name} 생년월일을 선택해 주세요.`);
@@ -1031,7 +1029,6 @@ function computeSajuData(params) {
   };
 }
 
-/* ================= 앱 모드 전환 ================= */
 let activeAppMode = 'single';
 function switchAppMode(mode) {
   activeAppMode = mode;
@@ -1042,7 +1039,6 @@ function switchAppMode(mode) {
   if (mode === 'gunghap') populateGhSavedSelects();
 }
 
-/* ================= 명식 저장 / 불러오기 ================= */
 function getSavedProfiles() {
   try { return JSON.parse(localStorage.getItem('saju_saved_profiles') || '[]'); } catch (e) { return []; }
 }
@@ -1142,7 +1138,6 @@ function deleteSavedProfile(idx) {
   renderSavedBar();
 }
 
-/* ================= 커스텀 날짜/시간 모달 (개인 & 궁합 공용) ================= */
 let currentDateTarget = 'single', currentTimeTarget = 'single';
 function getCalType() { return document.querySelector('input[name="calType"]:checked')?.value || 'solar'; }
 function getCalTypeForTarget(target) {
@@ -1296,7 +1291,6 @@ function loadApiSettings() {
   document.getElementById('apiBadge').textContent = k ? '연결됨' : '미설정';
 }
 
-/* ================= 개인 만세력 로직 ================= */
 let currentSaju = null, currentTab = 0, aiReportData = null, selectedDaeunIdx = 0, selectedSeunYear = null;
 
 function renderJijangganTable(cols, dayG) {
@@ -1536,7 +1530,6 @@ function renderReport(idx) {
   }
 }
 
-/* ================= 궁합 로직 ================= */
 let ghType = '연애·결혼', ghSajuA = null, ghSajuB = null, ghAiData = null, ghCurrentTab = 0;
 function setGhType(btn) {
   ghType = btn.dataset.gh;
@@ -1591,7 +1584,6 @@ function calculateGunghap() {
     <div class="oheng-item"><span style="background:var(--metal-bg)"></span>금 ${sum.metal}</div>
     <div class="oheng-item"><span style="background:var(--water-bg)"></span>수 ${sum.water}</div>`;
 
-  // 상호 귀인·공망 체크
   const cheoneul = { 0:[1,7], 4:[1,7], 6:[1,7], 1:[0,8], 5:[0,8], 2:[11,9], 3:[11,9], 7:[2,6], 8:[5,3], 9:[5,3] };
   const notes = [];
   if (cheoneul[ghSajuA.dayP.g]?.includes(ghSajuB.dayP.j)) notes.push(`✦ ${ghSajuB.name}의 일지(${JI_KR[ghSajuB.dayP.j]})가 ${ghSajuA.name}에게 천을귀인`);
