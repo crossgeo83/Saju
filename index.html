@@ -195,6 +195,11 @@
   .badge-age { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: var(--surface); color: var(--text); border: 1px solid var(--border); }
   .profile-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 
+  /* 상단 고정 탭 바 (전체 너비) */
+  .top-tabs-card { padding: 12px 14px; margin-bottom: 12px; }
+  .top-tabs-card .card-title { margin-bottom: 8px; }
+  .top-tabs-card .tabs { margin-bottom: 0; padding-bottom: 2px; }
+
   /* ================= 공통 와이드 2단 레이아웃 ================= */
   .result-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; }
 
@@ -347,6 +352,10 @@
   .tab-btn { padding: 7px 12px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
   .tab-btn.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
   .report-box { font-size: 14px; line-height: 1.7; word-break: keep-all; }
+  .report-box .card-title,
+  .report-box .panel-top-row {
+    line-height: 1.5;
+  }
   .report-section { margin-bottom: 12px; padding: 10px 12px; background: var(--surface-2); border-radius: 10px; border-left: 3px solid var(--accent); white-space: pre-wrap; }
   .report-section h4 { font-size: 13px; margin-bottom: 5px; color: var(--accent); }
   .report-notice { font-size: 12.5px; padding: 8px 10px; background: var(--accent-soft); border: 1px dashed var(--accent); border-radius: 8px; margin-bottom: 10px; color: var(--text); }
@@ -464,60 +473,22 @@
     </div>
 
     <div id="resultSection">
-      <!-- 상단 전체 너비 프로필 배너 (공통 규격) -->
-      <div class="profile-banner">
-        <div>
-          <div class="profile-name-row">
-            <span class="profile-name" id="outName">홍길동</span>
-            <span class="badge-myeong" id="outMyeong">건명 (乾命)</span>
-            <span class="badge-age" id="outAge">연제 -세</span>
-          </div>
-          <div class="profile-meta" id="outMeta">생년월일을 입력하고 [만세력 보기]를 눌러주세요</div>
-        </div>
-        <div class="profile-meta" id="outDaeunInfo" style="font-weight:700; color:var(--accent);">-</div>
-      </div>
-
-      <!-- 하단 좌·우 1:1 2단 분할 (공통 규격) -->
-      <div class="result-layout">
-        <div id="captureArea">
-          <div class="card">
-            <div class="card-title">
-              <span>사주 원국 (四柱原局)</span>
-              <span style="font-size:11px; color:var(--text-muted);" id="outAdjustNote">대기 중</span>
+      <div id="captureArea">
+        <!-- 1. 상단 전체 너비 프로필 배너 (고정) -->
+        <div class="profile-banner">
+          <div>
+            <div class="profile-name-row">
+              <span class="profile-name" id="outName">홍길동</span>
+              <span class="badge-myeong" id="outMyeong">건명 (乾命)</span>
+              <span class="badge-age" id="outAge">연제 -세</span>
             </div>
-            <div class="rel-bar" id="relBar">
-              <div class="rel-col"><div class="rel-col-title">합 (천간·육·삼·암)</div><div class="rel-empty">-</div></div>
-              <div class="rel-col"><div class="rel-col-title">형·충·파·해·원진</div><div class="rel-empty">-</div></div>
-            </div>
-            <div class="pillar-grid" id="pillarGrid"></div>
-            <div class="jijang-wrap" id="jijangWrap">
-              <div class="jijang-title">지장간 (支藏干 · 오행색 / 십성)</div>
-              <table class="jijang-table" id="jijangTable"></table>
-            </div>
-            <div class="gm-summary" id="gmSummary">
-              <span><strong>공망 (空亡):</strong> -</span>
-              <span style="font-size:11px;">일주 기준</span>
-            </div>
-            <div class="oheng-bar" id="ohengBar"></div>
+            <div class="profile-meta" id="outMeta">생년월일을 입력하고 [만세력 보기]를 눌러주세요</div>
           </div>
-
-          <div class="card">
-            <div class="card-title"><span>대운 (大運)</span><span style="font-size:11px; color:var(--text-muted);">12신살 → 합 → 형충파원진 → 특수신살 → 길신</span></div>
-            <div class="scroll-row" id="daeunRow"><div class="empty-row-msg">미상</div></div>
-          </div>
-
-          <div class="card">
-            <div class="card-title"><span>세운 (歲運)</span><span style="font-size:11px; color:var(--text-muted);" id="seunNowLabel"></span></div>
-            <div class="scroll-row" id="seunRow"><div class="empty-row-msg">미상</div></div>
-          </div>
-
-          <div class="card" style="margin-bottom:0;">
-            <div class="card-title"><span id="wolunTitle">월운 (양력)</span><span style="font-size:11px; color:var(--text-muted);" id="wolunNowLabel"></span></div>
-            <div class="scroll-row wolun-row-grid" id="wolunRow"><div class="empty-row-msg">미상</div></div>
-          </div>
+          <div class="profile-meta" id="outDaeunInfo" style="font-weight:700; color:var(--accent);">-</div>
         </div>
 
-        <div class="card" style="margin-bottom:0;">
+        <!-- 2. 상단 전체 너비 리포트 헤더 + 6탭 바 (고정, 탭 클릭해도 아래 카드 위치 안 흔들림) -->
+        <div class="card top-tabs-card">
           <div class="card-title">
             <span>사주 분석 리포트 (2027~2029)</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -533,7 +504,51 @@
             <button class="tab-btn" onclick="showTab(4, this)">5. 추가 항목 Q&A</button>
             <button class="tab-btn" onclick="showTab(5, this)">6. 개운 항목</button>
           </div>
-          <div id="reportContent" class="report-box"></div>
+        </div>
+
+        <!-- 3. 하단 좌·우 1:1 고정 2단 분할 -->
+        <div class="result-layout">
+          <div>
+            <div class="card">
+              <div class="card-title">
+                <span>사주 원국 (四柱原局)</span>
+                <span style="font-size:11px; color:var(--text-muted);" id="outAdjustNote">대기 중</span>
+              </div>
+              <div class="rel-bar" id="relBar">
+                <div class="rel-col"><div class="rel-col-title">합 (천간·육·삼·암)</div><div class="rel-empty">-</div></div>
+                <div class="rel-col"><div class="rel-col-title">형·충·파·해·원진</div><div class="rel-empty">-</div></div>
+              </div>
+              <div class="pillar-grid" id="pillarGrid"></div>
+              <div class="jijang-wrap" id="jijangWrap">
+                <div class="jijang-title">지장간 (支藏干 · 오행색 / 십성)</div>
+                <table class="jijang-table" id="jijangTable"></table>
+              </div>
+              <div class="gm-summary" id="gmSummary">
+                <span><strong>공망 (空亡):</strong> -</span>
+                <span style="font-size:11px;">일주 기준</span>
+              </div>
+              <div class="oheng-bar" id="ohengBar"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><span>대운 (大運)</span><span style="font-size:11px; color:var(--text-muted);">12신살 → 합 → 형충파원진 → 특수신살 → 길신</span></div>
+              <div class="scroll-row" id="daeunRow"><div class="empty-row-msg">미상</div></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><span>세운 (歲運)</span><span style="font-size:11px; color:var(--text-muted);" id="seunNowLabel"></span></div>
+              <div class="scroll-row" id="seunRow"><div class="empty-row-msg">미상</div></div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-title"><span id="wolunTitle">월운 (양력)</span><span style="font-size:11px; color:var(--text-muted);" id="wolunNowLabel"></span></div>
+              <div class="scroll-row wolun-row-grid" id="wolunRow"><div class="empty-row-msg">미상</div></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div id="reportContent" class="report-box"></div>
+          </div>
         </div>
       </div>
     </div>
